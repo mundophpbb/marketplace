@@ -1,0 +1,14 @@
+Subject: Marketplace-Anzeige wartet auf Freigabe
+
+Hallo,
+
+Eine neue Marketplace-Anzeige wartet auf Freigabe auf {SITENAME}.
+
+Anzeige: {AD_TITLE}
+Verkaeufer: {SELLER_NAME} (Benutzer #{SELLER_ID})
+
+Anzeige pruefen:
+{AD_URL}
+
+--
+{SITENAME}

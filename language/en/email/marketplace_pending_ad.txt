@@ -1,0 +1,14 @@
+Subject: Marketplace ad awaiting approval
+
+Hello,
+
+A new Marketplace ad is waiting for approval on {SITENAME}.
+
+Ad: {AD_TITLE}
+Seller: {SELLER_NAME} (user #{SELLER_ID})
+
+Review the ad:
+{AD_URL}
+
+--
+{SITENAME}
