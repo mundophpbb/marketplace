@@ -208,9 +208,20 @@ class main_listener implements EventSubscriberInterface
 			'MP_VIEW_ALL_ADS_TEXT' => $this->language->lang('MARKETPLACE_VIEW_ALL_ADS'),
 			'MP_ALL_CATEGORIES_TEXT' => $this->language->lang('MARKETPLACE_ALL_CATEGORIES'),
 			'MP_NO_IMAGE_TEXT' => $this->language->lang('MARKETPLACE_NO_IMAGE'),
-			'MP_INDEX_CATEGORIES' => $can_view ? $this->get_categories_for_index_filter() : [],
-			'MP_LATEST_ADS' => $can_view ? $this->get_latest_ads_for_index() : [],
 		]);
+
+		// "Latest ads" block: only on the board index, only when enabled, so the other
+		// pages of the forum do not run its queries.
+		$index_limit = isset($this->config['marketplace_index_latest_ads']) ? (int) $this->config['marketplace_index_latest_ads'] : 5;
+		$on_index = isset($this->user->page['page_name']) && $this->user->page['page_name'] === 'index.' . $this->php_ext;
+		if ($can_view && $index_limit > 0 && $on_index)
+		{
+			$latest = $this->get_latest_ads_for_index($index_limit);
+			$this->template->assign_vars([
+				'MP_INDEX_CATEGORIES' => $latest ? $this->get_categories_for_index_filter() : [],
+				'MP_LATEST_ADS' => $latest,
+			]);
+		}
 	}
 
 	private function get_categories_for_index_filter()
@@ -238,7 +249,7 @@ class main_listener implements EventSubscriberInterface
 		return $categories;
 	}
 
-	private function get_latest_ads_for_index()
+	private function get_latest_ads_for_index($limit = 5)
 	{
 		if (!$this->table_exists($this->table_ads))
 		{
@@ -250,7 +261,7 @@ class main_listener implements EventSubscriberInterface
 			LEFT JOIN ' . $this->table_cats . ' c ON c.cat_id = a.cat_id
 			WHERE a.ad_status = 1
 			ORDER BY a.ad_created DESC';
-		$result = $this->db->sql_query_limit($sql, 5);
+		$result = $this->db->sql_query_limit($sql, max(1, min(20, (int) $limit)));
 		$ads = [];
 		while ($row = $this->db->sql_fetchrow($result))
 		{

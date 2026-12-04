@@ -1,3 +1,18 @@
+# Marketplace 2.1.3 release validation
+
+## 2.1.3 checks
+
+1. ACP > Settings: set "Latest ads on the board index" to 0. The block disappears from the board index. Set it to 3: three ads are shown.
+2. With the block on, open a topic or the member list and check (debug/SQL report) that the latest-ads queries no longer run there.
+
+# Marketplace 2.1.2 release validation
+
+## 2.1.2 checks
+
+1. Board with English articles: in ACP > Help center choose "Português (Brasil)" and click "Translate default articles". Unedited articles become Portuguese; an article edited beforehand stays as it was; hidden articles stay hidden and keep their position.
+2. Run it again: nothing changes. Switch back to English: articles return to English.
+3. "Add new articles" and "Restore defaults" use the selected language.
+
 # Marketplace 2.1.0 release validation
 
 ## 2.1.0 checks

@@ -1,6 +1,6 @@
 # Migration inventory
 
-Existing migration files retained unchanged for upgrades and clean installations. The extension version and internal schema version are independent. No new migration in 2.0.0 or 2.0.1. Version 2.1.0 adds `v_1_4_43` (one config value).
+Existing migration files retained unchanged for upgrades and clean installations. The extension version and internal schema version are independent. No new migration in 2.0.0 or 2.0.1. Version 2.1.0 adds `v_1_4_43` and version 2.1.3 adds `v_1_4_44` (one config value each).
 
 | Migration | Declared dependencies |
 | --- | --- |
@@ -50,3 +50,4 @@ Existing migration files retained unchanged for upgrades and clean installations
 | `v_1_4_41` | `v_1_4_40` |
 | `v_1_4_42` | `v_1_4_41` |
 | `v_1_4_43` | `v_1_4_42` |
+| `v_1_4_44` | `v_1_4_43` |
