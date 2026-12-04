@@ -205,7 +205,7 @@ Before publishing a release, test at least:
 
 ## Version
 
-Current extension version: `2.1.1`
+Current extension version: `2.1.3`
 
 The help center now includes 32 bundled articles. Existing installations can add the eight new articles via **ACP > Marketplace > Help center > Add new bundled articles**, without replacing existing records. See [release validation](docs/release-validation.md) and [migration inventory](docs/migration-inventory.md).
 

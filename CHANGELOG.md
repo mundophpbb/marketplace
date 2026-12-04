@@ -1,5 +1,24 @@
 # Changelog
 
+## 2.1.3 - 2026-12-04
+
+### Added
+- ACP > Settings: "Latest ads on the board index" sets how many recent ads the board index block shows (default 5, 0 hides the block). Migration v_1_4_44 adds `marketplace_index_latest_ads`.
+
+### Fixed
+- The queries for the board index block (latest ads, their photos and the category list) ran on every page of the forum. They now run only on the board index, and not at all when the block is off.
+
+## 2.1.2 - 2026-12-04
+
+### Fixed
+- Help center articles could only be written in the board default language at the moment they were first created, so boards whose default language was English (or was English at install time) showed every article in English with no way to switch.
+
+### Added
+- ACP > Marketplace > Help center: "Default articles language" selector, used by "Add new articles", "Restore defaults" and the new "Translate default articles" action. Defaults to the administrator's language.
+- "Translate default articles" switches bundled articles to the chosen language in place. Only articles still exactly as shipped are changed; articles written or edited in the ACP are kept. Position and visibility are preserved; the direct link of translated articles changes.
+- On the first ACP visit, default articles are created in the administrator's language.
+- No schema changes.
+
 ## 2.1.1 - 2026-12-04
 
 ### Changed
