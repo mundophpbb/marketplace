@@ -1,0 +1,13 @@
+Subject: {MP_TITLE}
+
+Hello {USERNAME},
+
+{MP_TITLE}
+{MP_MESSAGE}
+
+Open:
+{U_MP_LINK}
+
+You receive this e-mail because you enabled marketplace notifications by e-mail. To change this, go to User Control Panel › Board preferences › Edit notification options.
+
+{EMAIL_SIG}

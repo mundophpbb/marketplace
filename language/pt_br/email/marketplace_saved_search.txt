@@ -1,0 +1,15 @@
+Subject: Novos anúncios para "{SEARCH_NAME}"
+
+Olá {USERNAME},
+
+Encontramos {MATCH_COUNT} anúncio(s) novo(s) no Marketplace de {SITENAME} que combinam com a sua busca salva "{SEARCH_NAME}":
+
+{AD_LIST}
+
+Ver todos os resultados:
+{U_RESULTS}
+
+Para mudar a frequência, pausar ou excluir este alerta:
+{U_MANAGE}
+
+{EMAIL_SIG}

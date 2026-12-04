@@ -1,0 +1,15 @@
+Subject: New ads for "{SEARCH_NAME}"
+
+Hello {USERNAME},
+
+We found {MATCH_COUNT} new ad(s) on the {SITENAME} marketplace matching your saved search "{SEARCH_NAME}":
+
+{AD_LIST}
+
+See all results:
+{U_RESULTS}
+
+To change how often you are notified, pause or delete this alert:
+{U_MANAGE}
+
+{EMAIL_SIG}

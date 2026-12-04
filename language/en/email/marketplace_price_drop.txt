@@ -1,0 +1,15 @@
+Subject: Price down {PERCENT}%: {AD_TITLE}
+
+Hello {USERNAME},
+
+An ad you saved as a favorite on the {SITENAME} marketplace is now cheaper:
+
+{AD_TITLE}
+From {OLD_PRICE} to {NEW_PRICE} ({PERCENT}% less)
+
+View the ad:
+{AD_URL}
+
+You receive this because the ad is in your favorites. To stop, remove it from your favorites in the User Control Panel.
+
+{EMAIL_SIG}

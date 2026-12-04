@@ -1,0 +1,13 @@
+Subject: {MP_TITLE}
+
+Olá {USERNAME},
+
+{MP_TITLE}
+{MP_MESSAGE}
+
+Abrir:
+{U_MP_LINK}
+
+Você recebe este e-mail porque ativou avisos do Marketplace por e-mail. Para mudar, acesse Painel do Usuário › Preferências do fórum › Editar opções de notificação.
+
+{EMAIL_SIG}

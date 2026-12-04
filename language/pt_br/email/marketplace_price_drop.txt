@@ -1,0 +1,15 @@
+Subject: Baixou {PERCENT}%: {AD_TITLE}
+
+Olá {USERNAME},
+
+Um anúncio que você favoritou no Marketplace de {SITENAME} ficou mais barato:
+
+{AD_TITLE}
+De {OLD_PRICE} por {NEW_PRICE} ({PERCENT}% a menos)
+
+Ver o anúncio:
+{AD_URL}
+
+Você recebe este aviso porque o anúncio está nos seus favoritos. Para parar, remova-o dos favoritos no Painel do Usuário.
+
+{EMAIL_SIG}

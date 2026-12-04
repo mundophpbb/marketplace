@@ -1,0 +1,13 @@
+Subject: Anúncio do Marketplace aguardando aprovação
+
+Olá,
+
+Um novo anúncio do Marketplace está aguardando aprovação em {SITENAME}.
+
+Anúncio: {AD_TITLE}
+Vendedor: {SELLER_NAME} (usuário #{SELLER_ID})
+
+Revise o anúncio:
+{AD_URL}
+
+{EMAIL_SIG}
