@@ -1,0 +1,16 @@
+<section class="mp-trust-center" aria-label="{{ lang('MARKETPLACE_TRUST_CENTER')|e('html_attr') }}">
+	<h3><i class="icon fa-shield fa-fw" aria-hidden="true"></i> {{ lang('MARKETPLACE_TRUST_CENTER') }}</h3>
+	<ul class="mp-trust-facts">
+		<li>{{ lang('MARKETPLACE_TRUST_REVIEWS') }}: <strong>{% if SELLER_REPUTATION.TOTAL_REVIEWS %}{{ SELLER_REPUTATION.AVERAGE }}/5 ({{ SELLER_REPUTATION.TOTAL_REVIEWS }}){% else %}{{ lang('MARKETPLACE_SELLER_NO_REVIEWS') }}{% endif %}</strong></li>
+		<li>{{ lang('MARKETPLACE_COMPLETED_SALES') }}: <strong>{{ SELLER_REPUTATION.COMPLETED_SALES }}</strong></li>
+		{% if SELLER_REPUTATION.MEMBER_FOR %}<li>{{ SELLER_REPUTATION.MEMBER_FOR }}</li>{% endif %}
+	</ul>
+	<div class="mp-trust-badges">
+		{% if SELLER_REPUTATION.S_SELLER_VERIFIED %}<span class="mp-trust mp-trust-verified">{{ lang('MARKETPLACE_TRUST_ADMIN_MARK') }}</span>{% endif %}
+		{% if SELLER_REPUTATION.S_SELLER_TRUSTED %}<span class="mp-trust">{{ lang('MARKETPLACE_TRUST_SALES_RECORD') }}</span>{% endif %}
+		{% if SELLER_REPUTATION.S_GOOD_REPUTATION %}<span class="mp-trust">{{ lang('MARKETPLACE_BADGE_GOOD_REPUTATION') }}</span>{% endif %}
+	</div>
+	<p>{{ lang('MARKETPLACE_TRUST_LIMITS') }}</p>
+	<details><summary>{{ lang('MARKETPLACE_TRUST_CRITERIA') }}</summary><p>{{ lang('MARKETPLACE_TRUST_CRITERIA_TEXT') }}</p></details>
+	{% if S_MARKETPLACE_HELP %}<p><a href="{{ U_MARKETPLACE_HELP }}#help-safety">{{ lang('MARKETPLACE_SAFETY_MORE') }}</a></p>{% endif %}
+</section>

@@ -1,0 +1,77 @@
+{% include 'ucp_header.html' %}
+
+<div class="mp-ucp-shell mp-ucp2 mp-ucp-dashboard">
+	<div class="mp-ucp2-head">
+		<div>
+			<h2>{{ lang('MARKETPLACE_UCP_DASHBOARD_TITLE') }}</h2>
+			<p>{{ lang('MARKETPLACE_UCP_DASHBOARD_EXPLAIN') }}</p>
+		{% if S_MARKETPLACE_HELP %}<a href="{{ U_MARKETPLACE_HELP }}#help-start" class="mp-help-inline"><i class="icon fa-question-circle fa-fw" aria-hidden="true"></i>{{ lang('MARKETPLACE_HELP_HOW_IT_WORKS') }}</a>{% endif %}</div>
+		<div class="mp-ucp2-head-actions">
+			{% if U_MARKETPLACE %}<a href="{{ U_MARKETPLACE }}" class="button">{{ lang('MARKETPLACE_UCP_GO_TO_MARKET') }}</a>{% endif %}
+			{% if S_CAN_POST %}<a href="{{ U_POST_NEW }}" class="button button-primary">{{ lang('MARKETPLACE_POST_AD') }}</a>{% endif %}
+		</div>
+	</div>
+
+	<section class="mp-ucp2-card">
+		<h3>{{ lang('MARKETPLACE_ATTENTION_TITLE') }}</h3>
+		{% if ATTENTION|length %}
+			<ul class="mp-attention">
+				{% for item in ATTENTION %}
+					<li><a href="{{ item.U }}"><span class="mp-attention-icon"><i class="icon {{ item.ICON }} fa-fw" aria-hidden="true"></i></span><span class="mp-attention-text">{{ item.TEXT }}</span><i class="icon fa-chevron-right fa-fw mp-attention-go" aria-hidden="true"></i></a></li>
+				{% endfor %}
+			</ul>
+		{% else %}
+			<p class="mp-attention-none"><i class="icon fa-check-circle fa-fw" aria-hidden="true"></i> {{ lang('MARKETPLACE_ATTENTION_NONE') }}</p>
+		{% endif %}
+	</section>
+
+	<section class="mp-ucp2-card">
+		<h3>{{ lang('MARKETPLACE_UCP_SHORTCUTS') }}</h3>
+		<div class="mp-hub">
+			<a href="{{ U_MARKETPLACE_ADS }}" class="mp-hub-item"><i class="icon fa-bullhorn fa-fw" aria-hidden="true"></i><strong>{{ MP_SUMMARY.ADS_TOTAL }}</strong><span>{{ lang('UCP_MARKETPLACE_ADS') }}</span><small>{{ MP_SUMMARY.ADS_ACTIVE }} {{ lang('MARKETPLACE_ACTIVE') }} · {{ MP_SUMMARY.ADS_PENDING }} {{ lang('MARKETPLACE_PENDING') }}</small></a>
+			{% if U_MARKETPLACE_OFFERS %}<a href="{{ U_MARKETPLACE_OFFERS }}" class="mp-hub-item"><i class="icon fa-tag fa-fw" aria-hidden="true"></i><strong>&nbsp;</strong><span>{{ lang('UCP_MARKETPLACE_OFFERS') }}</span><small>{{ lang('MARKETPLACE_UCP_OFFERS_SHORT') }}</small></a>{% endif %}
+			<a href="{{ U_MARKETPLACE_PURCHASES }}" class="mp-hub-item"><i class="icon fa-shopping-cart fa-fw" aria-hidden="true"></i><strong>{{ MP_SUMMARY.PURCHASES }}</strong><span>{{ lang('UCP_MARKETPLACE_PURCHASES') }}</span><small>{{ lang('MARKETPLACE_UCP_PURCHASES_SHORT') }}</small></a>
+			<a href="{{ U_MARKETPLACE_SALES }}" class="mp-hub-item"><i class="icon fa-shopping-bag fa-fw" aria-hidden="true"></i><strong>{{ MP_SUMMARY.SALES }}</strong><span>{{ lang('UCP_MARKETPLACE_SALES') }}</span><small>{{ lang('MARKETPLACE_UCP_SALES_SHORT') }}</small></a>
+			<a href="{{ U_MARKETPLACE_FAVORITES }}" class="mp-hub-item"><i class="icon fa-heart fa-fw" aria-hidden="true"></i><strong>{{ MP_SUMMARY.FAVORITES }}</strong><span>{{ lang('UCP_MARKETPLACE_FAVORITES') }}</span><small>{{ lang('MARKETPLACE_UCP_FAVORITES_SHORT') }}</small></a>
+			<a href="{{ U_MARKETPLACE_CONVERSATIONS }}" class="mp-hub-item"><i class="icon fa-comments fa-fw" aria-hidden="true"></i><strong>{{ MP_SUMMARY.MESSAGES }}</strong><span>{{ lang('UCP_MARKETPLACE_CONVERSATIONS') }}</span><small>{{ lang('MARKETPLACE_UCP_MESSAGES_SHORT') }}</small></a>
+			<a href="{{ U_MARKETPLACE_NOTIFICATIONS }}" class="mp-hub-item"><i class="icon fa-bell fa-fw" aria-hidden="true"></i><strong>{{ MP_SUMMARY.UNREAD_NOTIFICATIONS }}</strong><span>{{ lang('UCP_MARKETPLACE_NOTIFICATIONS') }}</span><small>{{ lang('MARKETPLACE_UNREAD') }}</small></a>
+			{% if U_MARKETPLACE_SEARCHES %}<a href="{{ U_MARKETPLACE_SEARCHES }}" class="mp-hub-item"><i class="icon fa-search fa-fw" aria-hidden="true"></i><strong>&nbsp;</strong><span>{{ lang('UCP_MARKETPLACE_SEARCHES') }}</span><small>{{ lang('MARKETPLACE_UCP_SEARCHES_SHORT') }}</small></a>{% endif %}
+			<a href="{{ U_MARKETPLACE_PROMOTIONS }}" class="mp-hub-item"><i class="icon fa-star fa-fw" aria-hidden="true"></i><strong>{{ MP_SUMMARY.PROMOTIONS }}</strong><span>{{ lang('UCP_MARKETPLACE_PROMOTIONS') }}</span><small>{{ lang('MARKETPLACE_UCP_PROMOTIONS_SHORT') }}</small></a>
+			<a href="{{ U_MARKETPLACE_PAYMENTS }}" class="mp-hub-item"><i class="icon fa-credit-card fa-fw" aria-hidden="true"></i><strong>{{ MP_SUMMARY.PAYMENTS }}</strong><span>{{ lang('UCP_MARKETPLACE_PAYMENTS') }}</span><small>{{ lang('MARKETPLACE_UCP_PAYMENTS_SHORT') }}</small></a>
+			{% if S_MARKETPLACE_HELP %}<a href="{{ U_MARKETPLACE_HELP }}" class="mp-hub-item"><i class="icon fa-life-ring fa-fw" aria-hidden="true"></i><strong>&nbsp;</strong><span>{{ lang('MARKETPLACE_HELP_TITLE') }}</span><small>{{ lang('MARKETPLACE_HELP_SHORT') }}</small></a>{% endif %}
+		</div>
+	</section>
+
+	<section class="mp-ucp2-card mp-performance">
+		<h3><i class="icon fa-bar-chart fa-fw" aria-hidden="true"></i> {{ lang('MP_PERF_TITLE') }}</h3>
+		<p>{{ lang('MP_PERF_EXPLAIN') }}</p>
+		<div class="mp-performance-grid">
+		{% for key in ['VIEWS', 'CONTACTS', 'FAVORITES', 'APPROVED', 'COMPLETED', 'CONTACT_RATE'] %}
+			<div><span>{{ lang('MP_PERF_' ~ key) }}</span><strong>{% if attribute(SELLER_PERFORMANCE, key) is not null %}{{ attribute(SELLER_PERFORMANCE, key) }}{% else %}&mdash;{% endif %}</strong></div>
+		{% endfor %}
+		</div>
+		<p class="mp-performance-note">{{ lang('MP_PERF_NOTE') }}</p>
+		<h4>{{ lang('MP_PERF_TOP') }}</h4>
+		{% for ad in SELLER_PERFORMANCE.TOP %}
+			<div class="mp-performance-row"><strong>{{ ad.TITLE }}</strong><span>{{ ad.STATUS }}</span><div class="mp-performance-track" aria-hidden="true"><span style="width: {{ ad.BAR }}%"></span></div><small>{{ lang('MP_PERF_ROW', ad.VIEWS, ad.CONTACTS) }}</small></div>
+		{% else %}<p>{{ lang('MP_PERF_EMPTY') }}</p>{% endfor %}
+		<p><a href="{{ U_MARKETPLACE_ADS }}">{{ lang('UCP_MARKETPLACE_ADS') }}</a> · <a href="{{ U_MARKETPLACE_SALES }}">{{ lang('UCP_MARKETPLACE_SALES') }}</a></p>
+	</section>
+
+	<section class="mp-ucp2-card mp-negotiation" id="mp-negotiation">
+		<h3><i class="icon fa-history fa-fw" aria-hidden="true"></i> {{ lang('MP_NEG_TITLE') }}</h3>
+		<p>{{ lang('MP_NEG_EXPLAIN') }}</p>
+		{% if NEGOTIATION_EVENTS|length %}
+			<ol class="mp-negotiation-list">
+			{% for event in NEGOTIATION_EVENTS %}
+				<li><div class="mp-negotiation-meta"><strong>{{ event.KIND }}</strong><span>{{ event.DATE }}</span></div>
+					<a href="{{ event.U }}">{{ event.TITLE }}</a>
+					<div class="mp-negotiation-meta"><span>{{ event.ROLE }}{% if event.STATUS %} · {{ event.STATUS }}{% endif %}</span>{% if event.AMOUNT %}<strong>{{ event.AMOUNT }}</strong>{% endif %}</div>
+				</li>
+			{% endfor %}
+			</ol>
+		{% else %}<p>{{ lang('MP_NEG_EMPTY') }}</p>{% endif %}
+	</section>
+</div>
+
+{% include 'ucp_footer.html' %}

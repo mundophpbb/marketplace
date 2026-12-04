@@ -1,0 +1,77 @@
+{% include 'ucp_header.html' %}
+
+<div class="mp-ucp-shell mp-ucp2">
+	<div class="mp-ucp2-head">
+		<div>
+			<h2>{{ lang('MARKETPLACE_MY_ADS') }}</h2>
+			<p>{{ lang('MARKETPLACE_UCP_MY_ADS_EXPLAIN') }}</p>
+		{% if S_MARKETPLACE_HELP %}<a href="{{ U_MARKETPLACE_HELP }}#help-selling" class="mp-help-inline"><i class="icon fa-question-circle fa-fw" aria-hidden="true"></i>{{ lang('MARKETPLACE_HELP_HOW_IT_WORKS') }}</a>{% endif %}</div>
+		{% if S_CAN_POST %}<a href="{{ U_POST_NEW }}" class="button button-primary">{{ lang('MARKETPLACE_POST_AD') }}</a>{% endif %}
+	</div>
+
+	{% if S_CAN_VACATION %}
+		<div class="mp-vacation-box{% if VACATION_PAUSED_ADS %} is-on{% endif %}">
+			<div>
+				<strong><i class="icon fa-plane fa-fw" aria-hidden="true"></i> {{ lang('MARKETPLACE_VACATION_TITLE') }}</strong>
+				<p>{% if VACATION_PAUSED_ADS %}{{ lang('MARKETPLACE_VACATION_PAUSED_COUNT', VACATION_PAUSED_ADS) }}{% else %}{{ lang('MARKETPLACE_VACATION_EXPLAIN') }}{% endif %}</p>
+			</div>
+			<div class="mp-vacation-actions">
+				{% if VACATION_ACTIVE_ADS %}<form method="post" action="{{ U_ACTION }}" class="marketplace-inline-form"><input type="hidden" name="action" value="vacation_on"><input type="submit" name="submit_action" value="{{ lang('MARKETPLACE_VACATION_ON', VACATION_ACTIVE_ADS) }}" class="button">{{ S_FORM_TOKEN }}</form>{% endif %}
+				{% if VACATION_PAUSED_ADS %}<form method="post" action="{{ U_ACTION }}" class="marketplace-inline-form"><input type="hidden" name="action" value="vacation_off"><input type="submit" name="submit_action" value="{{ lang('MARKETPLACE_VACATION_OFF', VACATION_PAUSED_ADS) }}" class="button button-primary">{{ S_FORM_TOKEN }}</form>{% endif %}
+			</div>
+		</div>
+	{% endif %}
+
+	{% if AD_TABS|length %}
+		<nav class="mp-ucp2-tabs" aria-label="{{ lang('MARKETPLACE_STATUS')|e('html_attr') }}">
+			{% for tab in AD_TABS %}<a href="{{ tab.U }}" class="{% if tab.S_ACTIVE %}is-active{% endif %}"{% if tab.S_ACTIVE %} aria-current="page"{% endif %}>{{ tab.LABEL }} <span>{{ tab.COUNT }}</span></a>{% endfor %}
+		</nav>
+	{% endif %}
+
+	{% if MY_ADS|length %}
+		{% if S_CAN_BULK %}
+		<form id="mp-bulk-form" method="post" action="{{ U_ACTION }}" class="mp-bulk-toolbar">
+			<strong>{{ lang('MARKETPLACE_BULK_TITLE') }}</strong>
+			<label><input type="checkbox" id="mp-bulk-all"> {{ lang('MARKETPLACE_BULK_SELECT') }}</label>
+			<select name="action" aria-label="{{ lang('MARKETPLACE_BULK_TITLE') }}"><option value="bulk_pause">{{ lang('MARKETPLACE_BULK_PAUSE') }}</option><option value="bulk_resume">{{ lang('MARKETPLACE_BULK_RESUME') }}</option></select>
+			<button class="button" type="submit" name="submit_action" value="1">{{ lang('MARKETPLACE_BULK_APPLY') }}</button>
+			{{ S_FORM_TOKEN }}
+			<p>{{ lang('MARKETPLACE_BULK_HINT') }}</p>
+		</form>
+		{% endif %}
+		<div class="mp-uad-list">
+			{% for ad in MY_ADS %}
+				{% INCLUDE 'marketplace_ucp_ad_card.html' %}
+			{% endfor %}
+		</div>
+		{% if pagination|length %}<div class="pagination">{% include 'pagination.html' %}</div>{% endif %}
+	{% else %}
+		<div class="mp-ucp2-empty">
+			<i class="icon fa-bullhorn fa-fw" aria-hidden="true"></i>
+			<h3>{{ lang('MARKETPLACE_EMPTY_MY_ADS_TITLE') }}</h3>
+			<p>{{ lang('MARKETPLACE_EMPTY_MY_ADS_EXPLAIN') }}</p>
+			{% if S_CAN_POST %}<a href="{{ U_POST_NEW }}" class="button button-primary">{{ lang('MARKETPLACE_POST_AD') }}</a>{% endif %}
+		</div>
+	{% endif %}
+</div>
+
+<script>
+(function () {
+	// Only one "More actions" menu open at a time; close on outside click.
+	var all = document.getElementById('mp-bulk-all');
+	if (all) {
+		all.addEventListener('change', function () {
+			var boxes = document.querySelectorAll('input[form="mp-bulk-form"]');
+			for (var j = 0; j < boxes.length; j++) { boxes[j].checked = all.checked; }
+		});
+	}
+	var menus = document.querySelectorAll('.mp-uad .mp-more');
+	document.addEventListener('click', function (e) {
+		for (var i = 0; i < menus.length; i++) {
+			if (!menus[i].contains(e.target)) { menus[i].removeAttribute('open'); }
+		}
+	});
+}());
+</script>
+
+{% include 'ucp_footer.html' %}

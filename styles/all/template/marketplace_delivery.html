@@ -1,0 +1,22 @@
+{% if delivery.S_DELIVERY_AVAILABLE and (delivery.S_CAN_SHIP or delivery.SHIPMENT_DATE) %}
+<section class="mp-delivery">
+	<strong><i class="icon fa-truck fa-fw" aria-hidden="true"></i> {{ lang('MARKETPLACE_DELIVERY') }}</strong>
+	<p>{{ lang('MARKETPLACE_DELIVERY_EXPLAIN') }}</p>
+	{% if delivery.SHIPMENT_DATE %}
+	<p>{{ lang('MARKETPLACE_DELIVERY_SHIPPED') }}: {{ delivery.SHIPMENT_DATE }} · {{ delivery.shipment_carrier }}</p>
+	{% if delivery.shipment_tracking %}<p>{{ lang('MARKETPLACE_DELIVERY_TRACKING') }}: <strong>{{ delivery.shipment_tracking }}</strong></p>{% endif %}
+	{% if delivery.RECEIPT_DATE %}<p>{{ lang('MARKETPLACE_DELIVERY_RECEIVED') }}: {{ delivery.RECEIPT_DATE }}</p>{% else %}<p>{{ lang('MARKETPLACE_DELIVERY_WAITING') }}</p>{% endif %}
+	{% endif %}
+	{% if delivery.S_CAN_SHIP %}
+	<form method="post" action="{{ U_ACTION }}" class="mp-delivery-form">
+		<input type="hidden" name="action" value="record_shipment"><input type="hidden" name="purchase_id" value="{{ delivery.purchase_id }}">
+		<label>{{ lang('MARKETPLACE_DELIVERY_CARRIER') }}<input type="text" name="shipment_carrier" class="inputbox" maxlength="100" required></label>
+		<label>{{ lang('MARKETPLACE_DELIVERY_TRACKING') }}<input type="text" name="shipment_tracking" class="inputbox" maxlength="100"></label>
+		<input type="submit" name="submit_action" class="button" value="{{ lang('MARKETPLACE_DELIVERY_RECORD') }}">{{ S_FORM_TOKEN }}
+	</form>
+	{% endif %}
+	{% if delivery.S_CAN_CONFIRM_DELIVERY %}
+	<form method="post" action="{{ U_ACTION }}"><input type="hidden" name="action" value="confirm_delivery"><input type="hidden" name="purchase_id" value="{{ delivery.purchase_id }}"><input type="submit" name="submit_action" class="button" value="{{ lang('MARKETPLACE_DELIVERY_CONFIRM') }}">{{ S_FORM_TOKEN }}</form>
+	{% endif %}
+</section>
+{% endif %}

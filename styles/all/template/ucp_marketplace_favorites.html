@@ -1,0 +1,57 @@
+{% include 'ucp_header.html' %}
+
+<div class="mp-ucp-shell mp-ucp2">
+	<div class="mp-ucp2-head">
+		<div>
+			<h2>{{ lang('MARKETPLACE_MY_FAVORITES') }}</h2>
+			<p>{{ lang('MARKETPLACE_MY_FAVORITES_EXPLAIN') }}</p>
+		{% if S_MARKETPLACE_HELP %}<a href="{{ U_MARKETPLACE_HELP }}#help-buying" class="mp-help-inline"><i class="icon fa-question-circle fa-fw" aria-hidden="true"></i>{{ lang('MARKETPLACE_HELP_HOW_IT_WORKS') }}</a>{% endif %}</div>
+	</div>
+
+	{% if S_HAS_FAVORITES %}
+		<div class="mp-fav-grid">
+		{% for ad in FAVORITES %}
+			<article class="mp-fav{% if ad.ad_status != 1 %} is-muted{% endif %}">
+				<a href="{{ ad.U_VIEW }}" class="mp-fav-thumb" tabindex="-1" aria-hidden="true">
+					{% if ad.MAIN_IMAGE %}<img src="{{ ad.MAIN_IMAGE }}" alt="" loading="lazy">{% else %}<i class="icon fa-camera fa-fw"></i>{% endif %}
+					{% if ad.ad_status != 1 %}<span class="mp-flag mp-flag-status">{{ ad.STATUS_LANG }}</span>{% elseif ad.S_IS_FEATURED %}<span class="mp-flag mp-flag-featured">{{ lang('MARKETPLACE_FEATURED') }}</span>{% endif %}
+				</a>
+				<div class="mp-fav-body">
+					<h3 class="mp-fav-title"><a href="{{ ad.U_VIEW }}">{{ ad.ad_title }}</a></h3>
+					{% if ad.AD_PRICE_DISPLAY %}<div class="mp-fav-price">{{ ad.AD_PRICE_DISPLAY }}</div>{% endif %}
+					<p class="mp-fav-meta">{% if ad.username %}{{ lang('MARKETPLACE_SOLD_BY') }} <a href="{{ ad.SELLER_PROFILE }}">{{ ad.username }}</a>{% endif %}{% if ad.FAVORITE_TIME_DISPLAY %}<br>{{ lang('MARKETPLACE_FAVORITED_ON') }}: {{ ad.FAVORITE_TIME_DISPLAY }}{% endif %}</p>
+					<form method="post" action="{{ U_ACTION }}" class="mp-fav-remove">
+						<input type="hidden" name="action" value="remove_favorite"><input type="hidden" name="ad_id" value="{{ ad.ad_id }}">
+						<button type="submit" name="submit_action" value="1" title="{{ lang('MARKETPLACE_FAVORITE_REMOVE')|e('html_attr') }}"><i class="icon fa-heart fa-fw" aria-hidden="true"></i> {{ lang('MARKETPLACE_FAVORITE_REMOVE') }}</button>
+						{{ S_FORM_TOKEN }}
+					</form>
+				</div>
+			</article>
+		{% endfor %}
+		</div>
+	{% else %}
+		<div class="mp-ucp2-empty">
+			<i class="icon fa-heart-o fa-fw" aria-hidden="true"></i>
+			<h3>{{ lang('MARKETPLACE_NO_FAVORITES') }}</h3>
+			<p>{{ lang('MARKETPLACE_NO_FAVORITES_EXPLAIN') }}</p>
+		</div>
+	{% endif %}
+
+	{% if S_HAS_FOLLOWED_SELLERS %}
+		<section class="mp-ucp2-card">
+			<h3>{{ lang('MARKETPLACE_FOLLOWED_SELLERS') }}</h3>
+			<p class="mp-ucp2-explain">{{ lang('MARKETPLACE_FOLLOWED_SELLERS_EXPLAIN') }}</p>
+			<ul class="mp-follow-list">
+			{% for seller in FOLLOWED_SELLERS %}
+				<li>
+					<span class="mp-follow-avatar" aria-hidden="true"><i class="icon fa-user fa-fw"></i></span>
+					<span class="mp-follow-info"><a href="{{ seller.U_PROFILE }}"{% if seller.user_colour %} style="color: #{{ seller.user_colour }};"{% endif %}>{{ seller.username }}</a><small>{{ seller.active_ads }} {{ lang('MARKETPLACE_ACTIVE_ADS') }} · {{ lang('MARKETPLACE_FOLLOWED_ON') }} {{ seller.FOLLOW_CREATED_DISPLAY }}</small></span>
+					<form method="post" action="{{ U_ACTION }}" class="marketplace-inline-form"><input type="hidden" name="action" value="unfollow_seller"><input type="hidden" name="seller_id" value="{{ seller.followed_user_id }}"><input type="submit" name="submit_action" value="{{ lang('MARKETPLACE_UNFOLLOW_SELLER') }}" class="button">{{ S_FORM_TOKEN }}</form>
+				</li>
+			{% endfor %}
+			</ul>
+		</section>
+	{% endif %}
+</div>
+
+{% include 'ucp_footer.html' %}

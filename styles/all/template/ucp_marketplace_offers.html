@@ -1,0 +1,89 @@
+{% include 'ucp_header.html' %}
+
+<div class="mp-ucp-shell mp-ucp2 mp-offers-page">
+	<div class="mp-ucp2-head"><div><h2>{{ lang('UCP_MARKETPLACE_OFFERS') }}</h2>{% if S_MARKETPLACE_HELP %}<a href="{{ U_MARKETPLACE_HELP }}#help-offers" class="mp-help-inline"><i class="icon fa-question-circle fa-fw" aria-hidden="true"></i>{{ lang('MARKETPLACE_HELP_HOW_IT_WORKS') }}</a>{% endif %}</div></div>
+{% if not S_OFFERS_ENABLED %}
+	<div class="panel mp-ucp-section"><div class="inner">
+		<div class="mp-ucp-empty mp-ucp-empty-small"><strong>{{ lang('MARKETPLACE_OFFERS_DISABLED') }}</strong></div>
+	</div></div>
+{% else %}
+	{% for box in [{'key': 'received', 'rows': OFFERS_RECEIVED, 'title': lang('MARKETPLACE_OFFERS_RECEIVED'), 'explain': lang('MARKETPLACE_OFFERS_RECEIVED_EXPLAIN', OFFER_EXPIRE_DAYS), 'empty': lang('MARKETPLACE_OFFERS_RECEIVED_EMPTY')}, {'key': 'sent', 'rows': OFFERS_SENT, 'title': lang('MARKETPLACE_OFFERS_SENT'), 'explain': lang('MARKETPLACE_OFFERS_SENT_EXPLAIN'), 'empty': lang('MARKETPLACE_OFFERS_SENT_EMPTY')}] %}
+	<section class="mp-ucp2-card mp-offers-{{ box.key }}">
+		<div>
+			<h3>{{ box.title }}</h3>
+			<p class="mp-ucp2-explain">{{ box.explain }}</p>
+			{% if box.rows|length %}
+				<div class="mp-offer-list">
+				{% for offer in box.rows %}
+					<section class="mp-offer-item mp-offer-status-{{ offer.STATUS }}">
+						<div class="mp-offer-head">
+							<h4>{% if offer.U_AD %}<a href="{{ offer.U_AD }}">{{ offer.AD_TITLE }}</a>{% else %}{{ offer.AD_TITLE }}{% endif %}</h4>
+							<span class="status-badge mp-offer-badge-{{ offer.STATUS }}">{{ offer.STATUS_LANG }}</span>
+						</div>
+						<dl class="mp-offer-facts">
+							<dt>{{ box.key == 'received' ? lang('MARKETPLACE_OFFER_FROM') : lang('MARKETPLACE_OFFER_TO') }}</dt><dd><span{% if offer.OTHER_COLOUR %} style="color:#{{ offer.OTHER_COLOUR }}"{% endif %}>{{ offer.OTHER }}</span></dd>
+							{% if offer.ASKING %}<dt>{{ lang('MARKETPLACE_OFFER_ASKING') }}</dt><dd>{{ offer.ASKING }}</dd>{% endif %}
+							<dt>{{ lang('MARKETPLACE_OFFER_AMOUNT') }}</dt><dd><strong>{{ offer.AMOUNT }}</strong></dd>
+							{% if offer.COUNTER %}<dt>{{ lang('MARKETPLACE_OFFER_COUNTER') }}</dt><dd><strong>{{ offer.COUNTER }}</strong></dd>{% endif %}
+							{% if offer.FINAL %}<dt>{{ lang('MARKETPLACE_OFFER_FINAL') }}</dt><dd><strong>{{ offer.FINAL }}</strong></dd>{% endif %}
+							<dt>{{ lang('MARKETPLACE_OFFER_UPDATED') }}</dt><dd>{{ offer.UPDATED }}</dd>
+							{% if offer.EXPIRES %}<dt>{{ lang('MARKETPLACE_OFFER_EXPIRES') }}</dt><dd>{{ offer.EXPIRES }}</dd>{% endif %}
+						</dl>
+						{% if offer.MESSAGE %}<blockquote class="mp-offer-message">{{ offer.MESSAGE }}</blockquote>{% endif %}
+						{% if offer.S_PAID %}
+							<p class="mp-offer-next">{{ box.key == 'sent' ? lang('MARKETPLACE_OFFER_PAID') : lang('MARKETPLACE_OFFER_PAID_SELLER') }}</p>
+						{% elseif offer.S_AWAITING_PAYMENT %}
+							<p class="mp-offer-next">{{ box.key == 'sent' ? lang('MARKETPLACE_OFFER_NEXT_STEP') : lang('MARKETPLACE_OFFER_NEXT_STEP_SELLER') }}{% if offer.PAY_UNTIL %} {{ lang('MARKETPLACE_OFFER_PAY_UNTIL', offer.PAY_UNTIL) }}{% endif %}</p>
+							{% if box.key == 'sent' and offer.U_PAY %}<p><a href="{{ offer.U_PAY }}" class="button button-primary">{{ lang('MARKETPLACE_OFFER_PAY_NOW') }}</a></p>{% endif %}
+						{% endif %}
+
+						<div class="mp-offer-actions">
+							{% if offer.S_CAN_ANSWER %}
+								{% if offer.S_CAN_ACCEPT %}
+								<form method="post" action="{{ U_ACTION }}" class="marketplace-inline-form">
+									<input type="hidden" name="action" value="offer_respond"><input type="hidden" name="offer_id" value="{{ offer.ID }}"><input type="hidden" name="do" value="accept">
+									<input type="submit" name="submit_action" value="{{ lang('MARKETPLACE_OFFER_ACCEPT') }}" class="button button-success">{{ S_FORM_TOKEN }}
+								</form>
+								{% endif %}
+								<form method="post" action="{{ U_ACTION }}" class="marketplace-inline-form">
+									<input type="hidden" name="action" value="offer_respond"><input type="hidden" name="offer_id" value="{{ offer.ID }}"><input type="hidden" name="do" value="decline">
+									<input type="submit" name="submit_action" value="{{ lang('MARKETPLACE_OFFER_DECLINE') }}" class="button button-danger">{{ S_FORM_TOKEN }}
+								</form>
+								{% if offer.S_CAN_COUNTER %}
+								<form method="post" action="{{ U_ACTION }}" class="marketplace-inline-form mp-offer-counter-form">
+									<input type="hidden" name="action" value="offer_respond"><input type="hidden" name="offer_id" value="{{ offer.ID }}"><input type="hidden" name="do" value="counter">
+									<label>{{ lang('MARKETPLACE_OFFER_COUNTER') }} <input type="text" name="counter_amount" inputmode="decimal" class="inputbox autowidth" size="10" required placeholder="0,00"></label>
+									<input type="submit" name="submit_action" value="{{ lang('MARKETPLACE_OFFER_SEND_COUNTER') }}" class="button">{{ S_FORM_TOKEN }}
+								</form>
+								{% endif %}
+							{% endif %}
+							{% if offer.S_CAN_REPLY_COUNTER %}
+								<form method="post" action="{{ U_ACTION }}" class="marketplace-inline-form">
+									<input type="hidden" name="action" value="offer_respond"><input type="hidden" name="offer_id" value="{{ offer.ID }}"><input type="hidden" name="do" value="accept_counter">
+									<input type="submit" name="submit_action" value="{{ lang('MARKETPLACE_OFFER_ACCEPT_COUNTER') }}" class="button button-success">{{ S_FORM_TOKEN }}
+								</form>
+								<form method="post" action="{{ U_ACTION }}" class="marketplace-inline-form">
+									<input type="hidden" name="action" value="offer_respond"><input type="hidden" name="offer_id" value="{{ offer.ID }}"><input type="hidden" name="do" value="decline_counter">
+									<input type="submit" name="submit_action" value="{{ lang('MARKETPLACE_OFFER_DECLINE_COUNTER') }}" class="button button-danger">{{ S_FORM_TOKEN }}
+								</form>
+							{% endif %}
+							{% if offer.S_CAN_WITHDRAW %}
+								<form method="post" action="{{ U_ACTION }}" class="marketplace-inline-form">
+									<input type="hidden" name="action" value="offer_respond"><input type="hidden" name="offer_id" value="{{ offer.ID }}"><input type="hidden" name="do" value="withdraw">
+									<input type="submit" name="submit_action" value="{{ lang('MARKETPLACE_OFFER_WITHDRAW') }}" class="button">{{ S_FORM_TOKEN }}
+								</form>
+							{% endif %}
+						</div>
+					</section>
+				{% endfor %}
+				</div>
+			{% else %}
+				<p class="mp-ucp2-empty-inline">{{ box.empty }}</p>
+			{% endif %}
+		</div>
+	</section>
+	{% endfor %}
+{% endif %}
+</div>
+
+{% include 'ucp_footer.html' %}

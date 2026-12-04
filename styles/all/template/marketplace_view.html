@@ -1,0 +1,529 @@
+{% include 'overall_header.html' %}
+
+<div class="mp-shell mp-view mp-pdp{% if AD.S_IS_FEATURED %} mp-view-featured{% endif %}">
+
+	<nav class="mp-pdp-crumbs" aria-label="breadcrumb">
+		<a href="{{ U_MARKETPLACE }}">{{ lang('MARKETPLACE') }}</a>
+		{% if AD.cat_name %}<span aria-hidden="true">›</span><a href="{{ AD.U_CATEGORY }}">{{ AD.cat_name }}</a>{% endif %}
+	</nav>
+
+	{% if S_OWN_AD or S_IS_MOD or S_CAN_FEATURE or S_CAN_UNFEATURE or S_CAN_REQUEST_FEATURED or S_CAN_REQUEST_BOOSTED %}
+		<section class="mp-manage" aria-label="{{ lang('MARKETPLACE_MANAGE_AD')|e('html_attr') }}">
+			<div class="mp-manage-head">
+				<strong><i class="icon fa-sliders fa-fw" aria-hidden="true"></i> {{ lang('MARKETPLACE_MANAGE_AD') }}</strong>
+				<span class="mp-manage-status status-badge status-{{ AD.ad_status }}">{{ AD.STATUS_LANG }}</span>
+				<span class="mp-manage-facts">
+					<span><i class="icon fa-eye fa-fw" aria-hidden="true"></i>{{ AD.ad_views }} {{ lang('MARKETPLACE_VIEWS') }}</span>
+					{% if AD.ad_contact_count is defined %}<span><i class="icon fa-comments-o fa-fw" aria-hidden="true"></i>{{ AD.ad_contact_count }} {{ lang('MARKETPLACE_CONTACTS_RECEIVED') }}</span>{% endif %}
+					{% if AD.AD_EXPIRES_DISPLAY %}<span><i class="icon fa-clock-o fa-fw" aria-hidden="true"></i>{{ lang('MARKETPLACE_EXPIRES_ON') }} {{ AD.AD_EXPIRES_DISPLAY }}</span>{% endif %}
+					{% if AD.AD_FEATURED_UNTIL_DISPLAY %}<span>{{ lang('MARKETPLACE_FEATURED_UNTIL') }} {{ AD.AD_FEATURED_UNTIL_DISPLAY }}</span>{% endif %}
+					{% if AD.AD_BOOSTED_UNTIL_DISPLAY %}<span>{{ lang('MARKETPLACE_BOOSTED_UNTIL') }} {{ AD.AD_BOOSTED_UNTIL_DISPLAY }}</span>{% endif %}
+					{% if AD.AD_NEXT_BUMP_DISPLAY and S_OWN_AD %}<span>{{ lang('MARKETPLACE_NEXT_BUMP') }}: {{ AD.AD_NEXT_BUMP_DISPLAY }}</span>{% endif %}
+				</span>
+				{% if S_IS_OWNER and OWNER_OPEN_OFFERS %}<a href="{{ U_UCP_OFFERS }}" class="mp-manage-offers">{{ lang('MARKETPLACE_OFFERS_PENDING_FOR_AD', OWNER_OPEN_OFFERS) }}</a>{% endif %}
+			</div>
+			{% if AD.ad_status == 3 and S_CAN_RENEW %}<div class="mp-alert mp-alert-renew"><strong>{{ lang('MARKETPLACE_RENEW_EXPIRED_TITLE') }}</strong><br>{{ lang('MARKETPLACE_RENEW_EXPIRED_EXPLAIN') }}</div>{% endif %}
+			{% if AD.ad_hidden_reason %}<div class="mp-alert"><strong>{{ lang('MARKETPLACE_HIDDEN_REASON') }}:</strong> {{ AD.ad_hidden_reason }}{% if AD.AD_HIDDEN_AT_DISPLAY %}<br><small>{{ lang('MARKETPLACE_HIDDEN_ON') }} {{ AD.AD_HIDDEN_AT_DISPLAY }}</small>{% endif %}</div>{% endif %}
+			<div class="mp-owner-actions">
+				{% if AD.U_EDIT %}<a href="{{ AD.U_EDIT }}" class="button button-primary">{{ lang('MARKETPLACE_EDIT_AD') }}</a>{% endif %}
+				{% if S_CAN_RENEW %}<form method="post" action="{{ AD.U_ACTION }}" class="marketplace-inline-form"><input type="hidden" name="action" value="renew"><input type="submit" name="submit_action" value="{{ AD.ad_status == 3 ? lang('MARKETPLACE_REPUBLISH_AD') : lang('MARKETPLACE_RENEW_AD') }}" class="button">{{ S_FORM_TOKEN }}</form>{% endif %}
+				{% if S_CAN_BUMP %}<form method="post" action="{{ AD.U_ACTION }}" class="marketplace-inline-form"><input type="hidden" name="action" value="bump"><input type="submit" name="submit_action" value="{{ lang('MARKETPLACE_BUMP_AD') }}" class="button">{{ S_FORM_TOKEN }}</form>{% endif %}
+				{% if S_CAN_APPROVE %}<form method="post" action="{{ AD.U_ACTION }}" class="marketplace-inline-form"><input type="hidden" name="action" value="approve"><input type="submit" name="submit_action" value="{{ lang('MARKETPLACE_APPROVE_AD') }}" class="button button-success">{{ S_FORM_TOKEN }}</form>{% endif %}
+				{% if S_CAN_TOGGLE_RESERVED %}<form method="post" action="{{ AD.U_ACTION }}" class="marketplace-inline-form"><input type="hidden" name="action" value="{{ AD.S_IS_RESERVED ? 'unreserve' : 'reserve' }}"><input type="submit" name="submit_action" value="{{ AD.S_IS_RESERVED ? lang('MARKETPLACE_UNMARK_RESERVED') : lang('MARKETPLACE_MARK_RESERVED') }}" class="button">{{ S_FORM_TOKEN }}</form>{% endif %}
+				{% if S_CAN_PAUSE %}<form method="post" action="{{ AD.U_ACTION }}" class="marketplace-inline-form"><input type="hidden" name="action" value="pause"><input type="submit" name="submit_action" value="{{ lang('MARKETPLACE_PAUSE_AD') }}" class="button">{{ S_FORM_TOKEN }}</form>{% endif %}
+				{% if S_CAN_RESUME %}<form method="post" action="{{ AD.U_ACTION }}" class="marketplace-inline-form"><input type="hidden" name="action" value="resume"><input type="submit" name="submit_action" value="{{ lang('MARKETPLACE_RESUME_AD') }}" class="button button-primary">{{ S_FORM_TOKEN }}</form>{% endif %}
+				{% if S_CAN_MARK_SOLD %}<form method="post" action="{{ AD.U_ACTION }}" class="marketplace-inline-form"><input type="hidden" name="action" value="mark_sold"><input type="submit" name="submit_action" value="{{ lang('MARKETPLACE_MARK_AS_SOLD') }}" class="button">{{ S_FORM_TOKEN }}</form>{% endif %}
+				{% if S_CAN_MANAGE_STOCK %}<form method="post" action="{{ AD.U_ACTION }}" class="marketplace-inline-form"><input type="hidden" name="action" value="stock_increase"><input type="submit" name="submit_action" value="{{ lang('MARKETPLACE_STOCK_INCREASE') }}" class="button">{{ S_FORM_TOKEN }}</form><form method="post" action="{{ AD.U_ACTION }}" class="marketplace-inline-form"><input type="hidden" name="action" value="stock_decrease"><input type="submit" name="submit_action" value="{{ lang('MARKETPLACE_STOCK_DECREASE') }}" class="button">{{ S_FORM_TOKEN }}</form><form method="post" action="{{ AD.U_ACTION }}" class="marketplace-inline-form"><input type="hidden" name="action" value="stock_out"><input type="submit" name="submit_action" value="{{ lang('MARKETPLACE_STOCK_OUT_ACTION') }}" class="button">{{ S_FORM_TOKEN }}</form>{% endif %}
+				{% if AD.U_DELETE %}<a href="{{ AD.U_DELETE }}" class="button button-danger">{{ lang('MARKETPLACE_DELETE_AD') }}</a>{% endif %}
+			</div>
+			{% if S_CAN_REQUEST_FEATURED or S_CAN_REQUEST_BOOSTED or S_CAN_FEATURE or S_CAN_UNFEATURE or S_CAN_BOOST or S_CAN_UNBOOST %}
+			<details class="mp-manage-promotions"><summary>{{ lang('MARKETPLACE_PROMOTION_PANEL') }}</summary><div class="mp-promotion-grid">
+				{% if S_CAN_REQUEST_FEATURED %}<form method="post" action="{{ AD.U_ACTION }}" class="marketplace-inline-form marketplace-feature-form"><input type="hidden" name="action" value="request_featured">{% if FEATURED_PACKAGES %}<select name="package_id" class="inputbox autowidth">{% for package in FEATURED_PACKAGES %}<option value="{{ package.package_id }}">{{ package.package_title }} - {{ package.package_days }} {{ lang('DAYS') }} - {{ package.PACKAGE_PRICE_DISPLAY }}</option>{% endfor %}</select> <input type="text" name="coupon_code" class="inputbox autowidth" size="10" placeholder="{{ lang('MARKETPLACE_COUPON_CODE') }}"> <select name="payment_gateway" class="inputbox autowidth"><option value="">{{ lang('MARKETPLACE_PAYMENT_GATEWAY_AUTO') }}</option>{% if S_PAYPAL_GATEWAY_AVAILABLE %}<option value="paypal">PayPal</option>{% endif %}{% if S_PIX_GATEWAY_AVAILABLE %}<option value="pix">PIX</option>{% endif %}</select>{% else %}<label class="mp-feature-days"><span>{{ lang('MARKETPLACE_FEATURED_DAYS_SHORT') }}</span><input type="number" name="featured_days" value="{{ FEATURED_DAYS_DEFAULT }}" min="1" class="inputbox autowidth" size="3"></label>{% endif %}<input type="submit" name="submit_action" value="{{ lang('MARKETPLACE_REQUEST_FEATURED_AD') }}" class="button">{{ S_FORM_TOKEN }}</form>{% endif %}
+				{% if S_CAN_REQUEST_BOOSTED %}<form method="post" action="{{ AD.U_ACTION }}" class="marketplace-inline-form marketplace-feature-form"><input type="hidden" name="action" value="request_boosted">{% if BOOSTED_PACKAGES %}<select name="package_id" class="inputbox autowidth">{% for package in BOOSTED_PACKAGES %}<option value="{{ package.package_id }}">{{ package.package_title }} - {{ package.package_days }} {{ lang('DAYS') }} - {{ package.PACKAGE_PRICE_DISPLAY }}</option>{% endfor %}</select> <input type="text" name="coupon_code" class="inputbox autowidth" size="10" placeholder="{{ lang('MARKETPLACE_COUPON_CODE') }}"> <select name="payment_gateway" class="inputbox autowidth"><option value="">{{ lang('MARKETPLACE_PAYMENT_GATEWAY_AUTO') }}</option>{% if S_PAYPAL_GATEWAY_AVAILABLE %}<option value="paypal">PayPal</option>{% endif %}{% if S_PIX_GATEWAY_AVAILABLE %}<option value="pix">PIX</option>{% endif %}</select>{% else %}<label class="mp-feature-days"><span>{{ lang('MARKETPLACE_BOOSTED_DAYS_SHORT') }}</span><input type="number" name="boosted_days" value="{{ BOOSTED_DAYS_DEFAULT }}" min="1" class="inputbox autowidth" size="3"></label>{% endif %}<input type="submit" name="submit_action" value="{{ lang('MARKETPLACE_REQUEST_BOOSTED_AD') }}" class="button">{{ S_FORM_TOKEN }}</form>{% endif %}
+				{% if S_CAN_FEATURE or S_CAN_UNFEATURE %}<form method="post" action="{{ AD.U_ACTION }}" class="marketplace-inline-form marketplace-feature-form"><input type="hidden" name="action" value="{{ AD.S_IS_FEATURED ? 'unfeature' : 'feature' }}">{% if not AD.S_IS_FEATURED %}<label class="mp-feature-days"><span>{{ lang('MARKETPLACE_FEATURED_DAYS_SHORT') }}</span><input type="number" name="featured_days" value="{{ FEATURED_DAYS_DEFAULT }}" min="1" class="inputbox autowidth" size="3"></label>{% endif %}<input type="submit" name="submit_action" value="{{ AD.S_IS_FEATURED ? lang('MARKETPLACE_UNFEATURE_AD') : lang('MARKETPLACE_FEATURE_AD') }}" class="button">{{ S_FORM_TOKEN }}</form>{% endif %}
+				{% if S_CAN_BOOST or S_CAN_UNBOOST %}<form method="post" action="{{ AD.U_ACTION }}" class="marketplace-inline-form marketplace-feature-form"><input type="hidden" name="action" value="{{ AD.S_IS_BOOSTED ? 'unboost' : 'boost' }}">{% if not AD.S_IS_BOOSTED %}<label class="mp-feature-days"><span>{{ lang('MARKETPLACE_BOOSTED_DAYS_SHORT') }}</span><input type="number" name="boosted_days" value="{{ BOOSTED_DAYS_DEFAULT }}" min="1" class="inputbox autowidth" size="3"></label>{% endif %}<input type="submit" name="submit_action" value="{{ AD.S_IS_BOOSTED ? lang('MARKETPLACE_UNBOOST_AD') : lang('MARKETPLACE_BOOST_AD') }}" class="button">{{ S_FORM_TOKEN }}</form>{% endif %}
+			</div></details>{% endif %}
+		</section>
+	{% endif %}
+
+	<section class="mp-pdp-main">
+		<div class="mp-pdp-gallery">
+			{% if IMAGES|length > 0 %}
+				<div class="mp-gallery mp-gallery-interactive{% if IMAGES|length > 1 %} has-thumbs{% endif %}" data-mp-gallery>
+					{% if IMAGES|length > 1 %}
+						<div class="mp-gallery-thumbs" aria-label="{{ lang('MARKETPLACE_IMAGES') }}">
+							{% for img in IMAGES %}
+								<button type="button" class="mp-gallery-thumb{% if loop.first %} active{% endif %}" data-mp-gallery-thumb data-src="{{ img.SRC }}" aria-label="{{ lang('MARKETPLACE_IMAGE_N', loop.index)|e('html_attr') }}">
+									<img src="{{ img.THUMB|default(img.SRC) }}" alt=""{% if not loop.first %} loading="lazy"{% endif %}>
+								</button>
+							{% endfor %}
+						</div>
+					{% endif %}
+					{% for img in IMAGES %}
+						{% if loop.first %}
+							<a href="{{ img.SRC }}" class="mp-gallery-main" data-mp-gallery-main target="_blank" rel="noopener">
+								<img src="{{ img.SRC }}" alt="{{ AD.ad_title }}" data-mp-gallery-main-img>
+								<span class="mp-gallery-zoom-hint"><i class="icon fa-search-plus fa-fw" aria-hidden="true"></i> {{ lang('MARKETPLACE_ZOOM_HINT') }}</span>
+							</a>
+						{% endif %}
+					{% endfor %}
+				</div>
+			{% else %}
+				<div class="mp-no-image-large"><i class="icon fa-camera fa-fw" aria-hidden="true"></i> {{ lang('MARKETPLACE_NO_IMAGE') }}</div>
+			{% endif %}
+		</div>
+
+		<div class="mp-pdp-info">
+			<p class="mp-pdp-subtitle">
+				{% if AD.ad_condition != 0 %}<span>{{ AD.AD_CONDITION_LANG }}</span>{% endif %}
+				<span>{{ AD.AD_TYPE_LANG }}</span>
+				{% if AD.AD_CREATED_DISPLAY %}<span>{{ lang('MARKETPLACE_POSTED_ON') }} {{ AD.AD_CREATED_DISPLAY }}</span>{% endif %}
+			</p>
+			<div class="mp-pdp-flags">
+				{% if AD.S_IS_FEATURED %}<span class="mp-flag mp-flag-featured">{{ lang('MARKETPLACE_FEATURED') }}</span>{% endif %}
+				{% if AD.S_IS_BOOSTED %}<span class="mp-flag mp-flag-boosted">{{ lang('MARKETPLACE_BOOSTED') }}</span>{% endif %}
+				{% if AD.S_IS_RESERVED %}<span class="mp-flag mp-flag-reserved">{{ lang('MARKETPLACE_RESERVED') }}</span>{% endif %}
+				{% if AD.ad_status != 1 %}<span class="mp-flag mp-flag-status status-{{ AD.ad_status }}">{{ AD.STATUS_LANG }}</span>{% endif %}
+			</div>
+			<h1 class="mp-pdp-title">{{ AD.ad_title }}</h1>
+
+			{% if SELLER_REPUTATION and SELLER_REPUTATION.TOTAL_REVIEWS %}
+				<a href="#mp-seller-card" class="mp-pdp-rating"><span class="mp-stars" aria-hidden="true">{{ SELLER_REPUTATION.AVERAGE_STARS }}</span> <strong>{{ SELLER_REPUTATION.AVERAGE }}</strong> <span>({{ lang('MARKETPLACE_REVIEWS_COUNT', SELLER_REPUTATION.TOTAL_REVIEWS) }})</span></a>
+			{% endif %}
+
+			{% if S_SHOW_PRICE and AD.AD_PRICE_DISPLAY %}
+				<div class="mp-pdp-price">{{ AD.AD_PRICE_SHORT|default(AD.AD_PRICE_DISPLAY) }}</div>
+				{% if AD.S_PRICE_NEGOTIABLE %}<p class="mp-pdp-price-note">{{ lang('MARKETPLACE_PRICE_TYPE_NEGOTIABLE') }}</p>{% endif %}
+			{% endif %}
+
+			<ul class="mp-pdp-perks">
+				{% if AD.S_SHIPS %}<li class="is-good"><i class="icon fa-truck fa-fw" aria-hidden="true"></i>{{ lang('MARKETPLACE_PERK_SHIPPING') }}</li>{% endif %}
+				{% if AD.S_PICKUP %}<li><i class="icon fa-handshake-o fa-fw" aria-hidden="true"></i>{{ lang('MARKETPLACE_PERK_PICKUP') }}</li>{% endif %}
+				{% if AD.LOCATION_DISPLAY %}<li><i class="icon fa-map-marker fa-fw" aria-hidden="true"></i>{{ AD.LOCATION_DISPLAY }}{% if AD.ad_location_approx %} <small>({{ lang('MARKETPLACE_LOCATION_APPROXIMATE') }})</small>{% endif %}</li>{% endif %}
+				{% if S_CAN_MAKE_OFFER %}<li class="is-accent"><i class="icon fa-tag fa-fw" aria-hidden="true"></i>{{ lang('MARKETPLACE_PERK_OFFERS') }}</li>{% endif %}
+			</ul>
+
+			<div class="mp-pdp-highlights">
+				<h2>{{ lang('MARKETPLACE_WHAT_TO_KNOW') }}</h2>
+				<ul>
+					{% if AD.ad_condition != 0 %}<li>{{ lang('MARKETPLACE_CONDITION') }}: <strong>{{ AD.AD_CONDITION_LANG }}</strong>{% if AD.ad_conservation %} — {{ AD.ad_conservation }}{% endif %}</li>{% endif %}
+					{% for field in AD_CUSTOM_FIELDS %}{% if loop.index <= 5 %}<li>{{ field.field_label }}: <strong>{{ field.field_value }}</strong></li>{% endif %}{% endfor %}
+					{% if S_QUANTITY_ENABLED and AD.AD_QUANTITY_LANG %}<li>{{ lang('MARKETPLACE_QUANTITY_AVAILABLE') }}: <strong>{{ AD.AD_QUANTITY_LANG }}</strong></li>{% endif %}
+				</ul>
+				<a href="#mp-specs" class="mp-pdp-more">{{ lang('MARKETPLACE_SEE_SPECS') }}</a>
+			</div>
+		</div>
+
+		<aside class="mp-pdp-buy" aria-label="{{ lang('MARKETPLACE_BUY_BOX')|e('html_attr') }}">
+			<div class="mp-buybox">
+				{% if S_SHOW_PRICE and AD.AD_PRICE_DISPLAY %}<div class="mp-buybox-price">{{ AD.AD_PRICE_SHORT|default(AD.AD_PRICE_DISPLAY) }}</div>{% endif %}
+				{% if AD.S_SHIPS %}<p class="mp-buybox-line is-good"><i class="icon fa-truck fa-fw" aria-hidden="true"></i>{{ lang('MARKETPLACE_PERK_SHIPPING') }}</p>{% endif %}
+				{% if AD.S_PICKUP and AD.LOCATION_DISPLAY %}<p class="mp-buybox-line"><i class="icon fa-map-marker fa-fw" aria-hidden="true"></i>{{ lang('MARKETPLACE_PICKUP_IN', AD.LOCATION_DISPLAY) }}</p>{% endif %}
+				{% if AD.ad_status == 1 %}
+					<p class="mp-buybox-stock">{% if AD.S_IS_RESERVED %}{{ lang('MARKETPLACE_RESERVED') }}{% else %}{{ lang('MARKETPLACE_IN_STOCK') }}{% endif %}{% if S_QUANTITY_ENABLED and AD.AD_QUANTITY_LANG %} <span>({{ AD.AD_QUANTITY_LANG }})</span>{% endif %}</p>
+				{% endif %}
+
+				{% if AD.S_IS_RESERVED and not S_IS_OWNER %}<div class="mp-reserved-notice" role="note">{{ lang('MARKETPLACE_RESERVED_EXPLAIN') }}</div>{% endif %}
+
+				{% if MY_OFFER %}
+					<div class="mp-offer-box mp-offer-state mp-offer-status-{{ MY_OFFER.STATUS }}">
+						<h3>{{ lang('MARKETPLACE_OFFER_YOURS') }}</h3>
+						<p><strong>{{ MY_OFFER.AMOUNT }}</strong> &middot; {{ MY_OFFER.STATUS_LANG }}</p>
+						{% if MY_OFFER.S_COUNTERED %}<p>{{ lang('MARKETPLACE_OFFER_COUNTER_FROM_SELLER', MY_OFFER.COUNTER) }}</p>{% endif %}
+						{% if MY_OFFER.FINAL %}<p>{{ lang('MARKETPLACE_OFFER_AGREED', MY_OFFER.FINAL) }}</p>{% endif %}
+						{% if MY_OFFER.S_PAYABLE %}
+							<p class="mp-offer-pay-note">{{ lang('MARKETPLACE_OFFER_PAY_EXPLAIN') }}{% if MY_OFFER.PAY_UNTIL %} {{ lang('MARKETPLACE_OFFER_PAY_UNTIL', MY_OFFER.PAY_UNTIL) }}{% endif %}</p>
+							{% if S_OFFER_PAY_PIX %}<form method="post" action="{{ AD.U_ACTION }}" class="marketplace-inline-form mp-buy-form"><input type="hidden" name="action" value="buy_pix"><input type="hidden" name="use_offer" value="1"><input type="submit" name="submit_action" value="{{ lang('MARKETPLACE_OFFER_PAY_PIX', MY_OFFER.FINAL) }}" class="button button-primary mp-contact-button mp-action-primary">{{ S_FORM_TOKEN }}</form>{% endif %}
+							{% if S_OFFER_PAY_PAYPAL %}<form method="post" action="{{ AD.U_ACTION }}" class="marketplace-inline-form mp-buy-form"><input type="hidden" name="action" value="buy_paypal"><input type="hidden" name="use_offer" value="1"><input type="submit" name="submit_action" value="{{ lang('MARKETPLACE_OFFER_PAY_PAYPAL', MY_OFFER.FINAL) }}" class="button mp-contact-button mp-action-secondary">{{ S_FORM_TOKEN }}</form>{% endif %}
+							<form method="post" action="{{ AD.U_ACTION }}" class="marketplace-inline-form"><input type="hidden" name="action" value="buy"><input type="hidden" name="use_offer" value="1"><input type="submit" name="submit_action" value="{{ lang('MARKETPLACE_OFFER_PAY_MANUAL', MY_OFFER.FINAL) }}" class="button mp-contact-button mp-action-secondary">{{ S_FORM_TOKEN }}</form>
+						{% elseif MY_OFFER.S_PAID %}
+							<p class="mp-offer-pay-note">{{ lang('MARKETPLACE_OFFER_PAID') }} <a href="{{ MY_OFFER.U_PURCHASES }}">{{ lang('MARKETPLACE_OFFER_SEE_PURCHASE') }}</a></p>
+						{% endif %}
+						<a href="{{ U_UCP_OFFERS }}" class="button mp-contact-button mp-action-secondary">{{ MY_OFFER.S_OPEN ? lang('MARKETPLACE_OFFER_MANAGE') : lang('MARKETPLACE_OFFERS_SEE_ALL') }}</a>
+					</div>
+				{% endif %}
+				{% if S_CAN_CONTACT %}
+					<div class="mp-buybox-actions">
+							{% if S_CAN_BUY %}<form method="post" action="{{ AD.U_ACTION }}" class="marketplace-inline-form mp-buy-form"><input type="hidden" name="action" value="buy"><input type="submit" name="submit_action" value="{{ lang('MARKETPLACE_BUY') }}" class="button button-primary mp-contact-button mp-action-primary">{{ S_FORM_TOKEN }}</form>{% endif %}
+							{% if S_CAN_BUY_WITH_PAYPAL %}<form method="post" action="{{ AD.U_ACTION }}" class="marketplace-inline-form mp-buy-form"><input type="hidden" name="action" value="buy_paypal"><input type="submit" name="submit_action" value="{{ lang('MARKETPLACE_BUY_WITH_PAYPAL') }}" class="button mp-contact-button mp-action-secondary">{{ S_FORM_TOKEN }}</form>{% endif %}
+							{% if S_CAN_BUY_WITH_PIX %}<form method="post" action="{{ AD.U_ACTION }}" class="marketplace-inline-form mp-buy-form"><input type="hidden" name="action" value="buy_pix"><input type="submit" name="submit_action" value="{{ lang('MARKETPLACE_BUY_WITH_PIX') }}" class="button mp-contact-button mp-action-secondary">{{ S_FORM_TOKEN }}</form>{% endif %}
+							{% if AD.S_HAS_PHONE %}<a href="{{ AD.U_WHATSAPP_TRACKED }}" class="button mp-contact-button mp-action-secondary" target="_blank" rel="noopener noreferrer nofollow">{{ lang('MARKETPLACE_WHATSAPP') }}</a>
+							<a href="{{ AD.U_PHONE_REVEAL }}" class="button mp-contact-button mp-action-secondary mp-phone-reveal" rel="nofollow" data-mp-phone-reveal>{{ lang('MARKETPLACE_PHONE_SHOW') }}</a>{% endif %}
+					</div>
+				{% if S_CAN_MAKE_OFFER %}
+					<details class="mp-buybox-more mp-offer-details"><summary><i class="icon fa-tag fa-fw" aria-hidden="true"></i> {{ lang('MARKETPLACE_OFFER_MAKE') }}</summary><form method="post" action="{{ AD.U_ACTION }}" class="mp-offer-box mp-offer-form">
+						<h3>{{ lang('MARKETPLACE_OFFER_MAKE') }}</h3>
+						<input type="hidden" name="action" value="make_offer">
+						<label for="mp-offer-amount">{{ lang('MARKETPLACE_OFFER_AMOUNT') }}</label>
+						<input id="mp-offer-amount" type="text" name="offer_amount" inputmode="decimal" class="inputbox" required autocomplete="off" placeholder="0,00">
+						{% if OFFER_MIN_HINT %}<small class="mp-offer-hint">{{ OFFER_MIN_HINT }}</small>{% endif %}
+						<label for="mp-offer-message">{{ lang('MARKETPLACE_OFFER_MESSAGE') }}</label>
+						<textarea id="mp-offer-message" name="offer_message" class="inputbox" rows="2" maxlength="500" placeholder="{{ lang('MARKETPLACE_OFFER_MESSAGE_PLACEHOLDER')|e('html_attr') }}"></textarea>
+						<input type="submit" name="submit_action" value="{{ lang('MARKETPLACE_OFFER_SEND') }}" class="button button-primary mp-contact-button">
+						{% if S_MARKETPLACE_HELP %}<a href="{{ U_MARKETPLACE_HELP }}#help-offers" class="mp-help-inline"><i class="icon fa-question-circle fa-fw" aria-hidden="true"></i>{{ lang('MARKETPLACE_HELP_OFFERS_LINK') }}</a>{% endif %}
+						{{ S_FORM_TOKEN }}
+					</form></details>
+				{% endif %}
+					<details class="mp-buybox-more">
+						<summary><i class="icon fa-envelope-o fa-fw" aria-hidden="true"></i> {{ lang('MARKETPLACE_INTERNAL_MESSAGE') }}</summary>
+						<form method="post" action="{{ AD.U_ACTION }}" class="mp-message-form">
+							<input type="hidden" name="action" value="send_message">
+							<input type="hidden" name="mp_contact_time" value="{{ 'now'|date('U') }}">
+							<input type="text" name="mp_contact_homepage" value="" class="mp-hp-field" tabindex="-1" autocomplete="off">
+							<label for="mp-message-text"><strong>{{ lang('MARKETPLACE_INTERNAL_MESSAGE') }}</strong></label>
+							<textarea id="mp-message-text" name="message_text" class="inputbox" rows="4" maxlength="4000" placeholder="{{ lang('MARKETPLACE_MESSAGE_PLACEHOLDER') }}" required></textarea>
+							<input type="submit" name="submit_action" value="{{ lang('MARKETPLACE_SEND_MESSAGE') }}" class="button button-primary mp-contact-button">
+							{{ S_FORM_TOKEN }}
+						</form>
+					</details>
+						{% if S_HAS_PENDING_PURCHASE %}<small class="mp-payment-note">{{ lang('MARKETPLACE_PURCHASE_ALREADY_PENDING') }}</small>{% endif %}
+						{% if S_CAN_BUY_WITH_PAYPAL %}<small class="mp-payment-note">{{ lang('MARKETPLACE_BUY_WITH_PAYPAL_SELLER_EXPLAIN') }}</small>{% endif %}
+						{% if S_CAN_BUY_WITH_PIX %}<small class="mp-payment-note">{{ lang('MARKETPLACE_BUY_WITH_PIX_EXPLAIN') }}</small>{% endif %}
+				{% elseif S_GUEST and AD.ad_status == 1 %}
+					<a href="{{ U_LOGIN }}" class="button button-primary mp-contact-button mp-action-primary">{{ lang('MARKETPLACE_LOGIN_TO_BUY') }}</a>
+					<p class="mp-buybox-hint">{{ lang('MARKETPLACE_LOGIN_TO_BUY_EXPLAIN') }}</p>
+				{% elseif AD.ad_status != 1 %}
+					<p class="mp-contact-unavailable">{{ lang('MARKETPLACE_CONTACT_UNAVAILABLE') }}</p>
+				{% endif %}
+
+				{% if S_MARKETPLACE_SAFETY_TIPS and AD.ad_status == 1 and not S_IS_OWNER %}
+					<div class="mp-safety" role="note">
+						<p class="mp-safety-title"><i class="icon fa-shield fa-fw" aria-hidden="true"></i>{{ lang('MARKETPLACE_SAFETY_TITLE') }}</p>
+						<ul>
+							<li>{{ lang('MARKETPLACE_SAFETY_TIP_1') }}</li>
+							<li>{{ lang('MARKETPLACE_SAFETY_TIP_2') }}</li>
+							<li>{{ lang('MARKETPLACE_SAFETY_TIP_3') }}</li>
+						</ul>
+						{% if S_MARKETPLACE_HELP %}<a href="{{ U_MARKETPLACE_HELP }}#help-safety" class="mp-safety-more">{{ lang('MARKETPLACE_SAFETY_MORE') }}</a>{% endif %}
+					</div>
+				{% endif %}
+
+				<div class="mp-buybox-social">
+					{% if AD.U_FAVORITE %}<a href="{{ AD.U_FAVORITE }}" class="mp-social-link{% if S_IS_FAVORITE_AD %} is-active{% endif %}"><i class="icon {{ S_IS_FAVORITE_AD ? 'fa-heart' : 'fa-heart-o' }} fa-fw" aria-hidden="true"></i> {% if S_IS_FAVORITE_AD %}{{ lang('MARKETPLACE_FAVORITE_REMOVE') }}{% else %}{{ lang('MARKETPLACE_FAVORITE_ADD') }}{% endif %}</a>{% endif %}
+					{% if AD.U_COMPARE %}<a href="{{ AD.U_COMPARE }}" class="mp-social-link"><i class="icon fa-exchange fa-fw" aria-hidden="true"></i> {{ lang('MARKETPLACE_COMPARE_ADD') }}</a>{% endif %}
+				</div>
+				{% if S_SHARE %}
+					<div class="mp-share" aria-label="{{ lang('MARKETPLACE_SHARE') }}">
+						<span class="mp-share-label">{{ lang('MARKETPLACE_SHARE') }}</span>
+						<a href="{{ U_SHARE_WHATSAPP }}" class="button mp-share-whatsapp" target="_blank" rel="noopener nofollow">WhatsApp</a>
+						<button type="button" class="button mp-share-copy" data-url="{{ SHARE_URL }}" data-done="{{ lang('MARKETPLACE_SHARE_COPIED')|e('html_attr') }}">{{ lang('MARKETPLACE_SHARE_COPY') }}</button>
+					</div>
+				{% endif %}
+			</div>
+
+			<div class="mp-seller-card" id="mp-seller-card">
+				<p class="mp-seller-card-label">{{ lang('MARKETPLACE_SELLER_INFO') }}</p>
+				<p class="mp-seller-card-name"><a href="{{ AD.U_POSTER }}"{% if AD.user_colour %} style="color: #{{ AD.user_colour }};"{% endif %}>{{ AD.username }}</a></p>
+				{% if SELLER_REPUTATION %}
+					{% set rep = SELLER_REPUTATION.AVERAGE_NUMERIC %}
+					{% set level = not SELLER_REPUTATION.TOTAL_REVIEWS ? 0 : (rep >= 4.5 ? 5 : (rep >= 3.5 ? 4 : (rep >= 2.5 ? 3 : (rep >= 1.5 ? 2 : 1)))) %}
+					<div class="mp-thermo mp-thermo-{{ level }}" role="img" aria-label="{{ lang('MARKETPLACE_REPUTATION')|e('html_attr') }}: {{ SELLER_REPUTATION.AVERAGE }}/5">
+						<span></span><span></span><span></span><span></span><span></span>
+					</div>
+					<ul class="mp-seller-stats">
+						<li><strong>{{ SELLER_REPUTATION.COMPLETED_SALES }}</strong><span>{{ lang('MARKETPLACE_COMPLETED_SALES') }}</span></li>
+						<li><strong>{% if SELLER_REPUTATION.TOTAL_REVIEWS %}{{ SELLER_REPUTATION.AVERAGE }}{% else %}–{% endif %}</strong><span>{{ lang('MARKETPLACE_REVIEWS_COUNT', SELLER_REPUTATION.TOTAL_REVIEWS) }}</span></li>
+					</ul>
+					{% if SELLER_REPUTATION.MEMBER_FOR %}<p class="mp-seller-since">{{ SELLER_REPUTATION.MEMBER_FOR }}</p>{% endif %}
+					{% include 'marketplace_trust.html' %}
+				{% endif %}
+				<div class="mp-seller-card-actions">
+					{% if S_CAN_FOLLOW_SELLER or S_IS_FOLLOWING_SELLER %}
+					<form method="post" action="{{ AD.U_ACTION }}" class="marketplace-inline-form mp-follow-form">
+						<input type="hidden" name="action" value="{{ S_IS_FOLLOWING_SELLER ? 'unfollow_seller' : 'follow_seller' }}">
+						<input type="submit" name="submit_action" value="{{ S_IS_FOLLOWING_SELLER ? lang('MARKETPLACE_UNFOLLOW_SELLER') : lang('MARKETPLACE_FOLLOW_SELLER') }}" class="button button-small">
+						{{ S_FORM_TOKEN }}
+					</form>
+					{% endif %}
+					<a href="{{ AD.U_POSTER }}" class="mp-seller-more">{{ lang('MARKETPLACE_SEE_SELLER_ADS') }}</a>
+				</div>
+			</div>
+				{% if S_SAFETY_TIPS and AD.ad_status == 1 and not S_OWN_AD %}
+					<aside class="mp-safety-tips" aria-labelledby="mp-safety-title">
+						<strong id="mp-safety-title">{{ lang('MARKETPLACE_SAFETY_TITLE') }}</strong>
+						<ul>
+							<li>{{ lang('MARKETPLACE_SAFETY_TIP_PAYMENT') }}</li>
+							<li>{{ lang('MARKETPLACE_SAFETY_TIP_MEET') }}</li>
+							<li>{{ lang('MARKETPLACE_SAFETY_TIP_CHECK') }}</li>
+							<li>{{ lang('MARKETPLACE_SAFETY_TIP_PRICE') }}</li>
+							<li>{{ lang('MARKETPLACE_TRUST_PAYMENT_CHECK') }}</li>
+						</ul>
+						{% if S_CAN_REPORT %}<a href="#mp-report-ad">{{ lang('MARKETPLACE_REPORT_AD') }}</a>{% endif %}
+					</aside>
+				{% endif %}
+		</aside>
+	</section>
+
+	{% if PRICE_HISTORY.ITEMS %}
+	<section class="mp-pdp-section mp-price-history">
+		<h2>{{ lang('MARKETPLACE_PRICE_HISTORY_TITLE') }}</h2>
+		<div class="mp-price-history-summary">
+			<div><span>{{ lang('MARKETPLACE_PRICE_HISTORY_CURRENT') }}</span><strong>{{ PRICE_HISTORY.CURRENT }}</strong></div>
+			<div><span>{{ lang('MARKETPLACE_PRICE_HISTORY_MINIMUM') }}</span><strong>{{ PRICE_HISTORY.MINIMUM }}</strong></div>
+		</div>
+		<p>{{ lang('MARKETPLACE_PRICE_HISTORY_NOTE') }}</p>
+		<div class="mp-price-history-scroll"><table class="mp-price-history-table">
+			<thead><tr><th scope="col">{{ lang('MARKETPLACE_PRICE_HISTORY_DATE') }}</th><th scope="col">{{ lang('MARKETPLACE_PRICE_HISTORY_OLD') }}</th><th scope="col">{{ lang('MARKETPLACE_PRICE_HISTORY_NEW') }}</th><th scope="col">{{ lang('MARKETPLACE_PRICE_HISTORY_CHANGE') }}</th></tr></thead>
+			<tbody>{% for item in PRICE_HISTORY.ITEMS %}
+			<tr><td>{{ item.DATE }}</td><td>{{ item.OLD }}</td><td><span>{{ item.NEW }}</span><div class="mp-price-history-track" aria-hidden="true"><span style="width: {{ item.WIDTH }}%"></span></div></td><td class="{% if item.CHANGE < 0 %}mp-price-down{% else %}mp-price-up{% endif %}">{% if item.CHANGE > 0 %}+{% endif %}{{ item.CHANGE }}%</td></tr>
+			{% endfor %}</tbody>
+		</table></div>
+	</section>
+	{% endif %}
+
+	<section class="mp-pdp-section" id="mp-specs">
+		<h2>{{ lang('MARKETPLACE_SPECS') }}</h2>
+		<table class="mp-specs">
+			<tbody>
+				<tr><th scope="row">{{ lang('MARKETPLACE_CATEGORY') }}</th><td><a href="{{ AD.U_CATEGORY }}">{{ AD.cat_name }}</a></td></tr>
+				<tr><th scope="row">{{ lang('MARKETPLACE_AD_TYPE') }}</th><td>{{ AD.AD_TYPE_LANG }}</td></tr>
+				{% if AD.ad_condition != 0 %}<tr><th scope="row">{{ lang('MARKETPLACE_CONDITION') }}</th><td>{{ AD.AD_CONDITION_LANG }}{% if AD.ad_conservation %} — {{ AD.ad_conservation }}{% endif %}</td></tr>{% endif %}
+				{% for field in AD_CUSTOM_FIELDS %}<tr><th scope="row">{{ field.field_label }}</th><td>{{ field.field_value }}</td></tr>{% endfor %}
+				{% if S_QUANTITY_ENABLED %}<tr><th scope="row">{{ lang('MARKETPLACE_QUANTITY_AVAILABLE') }}</th><td>{{ AD.AD_QUANTITY_LANG }}</td></tr>{% endif %}
+				{% if AD.DELIVERY_OPTIONS_LANG %}<tr><th scope="row">{{ lang('MARKETPLACE_DELIVERY_OPTIONS') }}</th><td>{{ AD.DELIVERY_OPTIONS_LANG }}</td></tr>{% endif %}
+				{% if AD.LOCATION_DISPLAY %}<tr><th scope="row">{{ lang('MARKETPLACE_LOCATION') }}</th><td>{{ AD.LOCATION_DISPLAY }}</td></tr>{% endif %}
+				{% if AD.AD_SOLD_AT_DISPLAY %}<tr><th scope="row">{{ lang('MARKETPLACE_SOLD_ON') }}</th><td>{{ AD.AD_SOLD_AT_DISPLAY }}</td></tr>{% endif %}
+				{% if AD.AD_LAST_RENEWED_DISPLAY %}<tr><th scope="row">{{ lang('MARKETPLACE_LAST_RENEWED') }}</th><td>{{ AD.AD_LAST_RENEWED_DISPLAY }}</td></tr>{% endif %}
+				<tr><th scope="row">{{ lang('MARKETPLACE_AD_NUMBER') }}</th><td>#{{ AD.ad_id }}</td></tr>
+			</tbody>
+		</table>
+	</section>
+
+	<section class="mp-pdp-section mp-description">
+		<h2>{{ lang('MARKETPLACE_DESCRIPTION') }}</h2>
+		<div class="mp-desc-content">{{ AD.AD_DESC_HTML }}</div>
+	</section>
+
+	{% if S_QUESTIONS_ENABLED and (AD_QUESTIONS|length or S_CAN_ASK or S_ASK_LOGIN) %}
+		<section class="mp-pdp-section mp-questions" id="mp-questions">
+			<div>
+				<h2>{{ lang('MARKETPLACE_QUESTIONS_TITLE') }}</h2>
+				{% if S_CAN_ASK %}
+					<form method="post" action="{{ AD.U_ACTION }}#mp-questions" class="mp-question-form">
+						<input type="hidden" name="action" value="ask_question">
+						<label for="mp-question-text" class="sr-only">{{ lang('MARKETPLACE_QUESTION_ASK') }}</label>
+						<textarea id="mp-question-text" name="question_text" class="inputbox" rows="2" maxlength="1000" required placeholder="{{ lang('MARKETPLACE_QUESTION_PLACEHOLDER')|e('html_attr') }}"></textarea>
+						<div class="mp-question-form-foot">
+							<small>{{ lang('MARKETPLACE_QUESTION_PUBLIC_NOTE') }}</small>
+							<input type="submit" name="submit_action" value="{{ lang('MARKETPLACE_QUESTION_ASK') }}" class="button button-primary">
+						</div>
+						{{ S_FORM_TOKEN }}
+					</form>
+				{% elseif S_ASK_LOGIN %}
+					<p class="mp-question-login"><a href="{{ U_ASK_LOGIN }}">{{ lang('MARKETPLACE_QUESTION_LOGIN') }}</a></p>
+				{% endif %}
+
+				{% if AD_QUESTIONS|length %}
+					<ul class="mp-question-list">
+						{% for q in AD_QUESTIONS %}
+							<li class="mp-question{% if not q.S_ANSWERED %} is-pending{% endif %}" id="mp-question-{{ q.ID }}">
+								<div class="mp-question-text"><span class="mp-qa-label" aria-hidden="true">P</span><div>{{ q.QUESTION_HTML }}<small>{{ q.ASKER }} &middot; {{ q.QUESTION_TIME }}</small></div></div>
+								{% if q.S_ANSWERED %}
+									<div class="mp-answer-text"><span class="mp-qa-label" aria-hidden="true">R</span><div>{{ q.ANSWER_HTML }}<small>{{ lang('MARKETPLACE_ANSWER_BY_SELLER') }} &middot; {{ q.ANSWER_TIME }}</small></div></div>
+								{% else %}
+									<p class="mp-question-pending">{{ lang('MARKETPLACE_QUESTION_AWAITING') }}</p>
+								{% endif %}
+								{% if q.S_CAN_ANSWER %}
+									<details class="mp-answer-edit"{% if not q.S_ANSWERED %} open{% endif %}>
+										<summary>{{ q.S_ANSWERED ? lang('MARKETPLACE_ANSWER_EDIT') : lang('MARKETPLACE_ANSWER_WRITE') }}</summary>
+										<form method="post" action="{{ AD.U_ACTION }}#mp-question-{{ q.ID }}" class="mp-answer-form">
+											<input type="hidden" name="action" value="answer_question">
+											<input type="hidden" name="question_id" value="{{ q.ID }}">
+											<textarea name="answer_text" class="inputbox" rows="2" maxlength="2000" required aria-label="{{ lang('MARKETPLACE_ANSWER_WRITE')|e('html_attr') }}">{{ q.ANSWER_RAW }}</textarea>
+											<input type="submit" name="submit_action" value="{{ lang('MARKETPLACE_ANSWER_SEND') }}" class="button button-primary">
+											{{ S_FORM_TOKEN }}
+										</form>
+									</details>
+								{% endif %}
+								{% if q.S_CAN_DELETE %}
+									<form method="post" action="{{ AD.U_ACTION }}#mp-questions" class="marketplace-inline-form mp-question-delete">
+										<input type="hidden" name="action" value="delete_question">
+										<input type="hidden" name="question_id" value="{{ q.ID }}">
+										<input type="submit" name="submit_action" value="{{ lang('MARKETPLACE_QUESTION_DELETE') }}" class="button button-small button-danger">
+										{{ S_FORM_TOKEN }}
+									</form>
+								{% endif %}
+							</li>
+						{% endfor %}
+					</ul>
+				{% elseif not S_CAN_ASK %}
+					<p class="mp-question-empty">{{ lang('MARKETPLACE_QUESTIONS_EMPTY') }}</p>
+				{% endif %}
+			</div>
+		</section>
+	{% endif %}
+
+	{% if S_HAS_AD_REVIEWS %}
+		<section class="mp-pdp-section mp-reputation-history">
+			<div>
+				<h2>{{ lang('MARKETPLACE_REPUTATION_HISTORY') }}</h2>
+				{% for review in AD_REVIEWS %}
+					<div class="mp-review-item">
+						<strong><span class="mp-stars" aria-label="{{ review.review_score }}/5">{{ review.REVIEW_SCORE_STARS }}</span></strong>
+						<span>{{ review.REVIEWER_ROLE_LANG }}{% if review.username %} - <span{% if review.user_colour %} style="color:#{{ review.user_colour }}"{% endif %}>{{ review.username }}</span>{% endif %}</span>
+						{% if review.REVIEW_TIME_DISPLAY %}<small>{{ review.REVIEW_TIME_DISPLAY }}</small>{% endif %}
+						{% if review.review_comment %}<p>{{ review.review_comment }}</p>{% endif %}
+					</div>
+				{% endfor %}
+			</div>
+		</section>
+	{% endif %}
+
+	{% if S_HAS_SIMILAR_ADS %}
+		<section class="mp-pdp-section mp-similar-ads">
+			<h2>{{ lang('MARKETPLACE_SIMILAR_ADS') }}</h2>
+			<div class="mp-grid mp-rail">
+				{% for ad in SIMILAR_ADS %}
+					{% INCLUDE 'marketplace_ad_card.html' %}
+				{% endfor %}
+			</div>
+		</section>
+	{% endif %}
+
+	{% if S_HAS_MORE_ADS_FROM_USER %}
+		<section class="mp-pdp-section mp-more-user-ads">
+			<div class="mp-section-head">
+				<h2>{{ lang('MARKETPLACE_MORE_ADS_FROM_USER') }}</h2>
+				<a href="{{ AD.U_POSTER }}">{{ lang('MARKETPLACE_SEE_SELLER_ADS') }}</a>
+			</div>
+			<div class="mp-grid mp-rail">
+				{% for ad in MORE_ADS_FROM_USER %}
+					{% INCLUDE 'marketplace_ad_card.html' %}
+				{% endfor %}
+			</div>
+		</section>
+	{% endif %}
+
+	{% if S_CAN_REPORT %}
+		<details class="mp-pdp-report" id="mp-report-ad">
+			<summary><i class="icon fa-flag-o fa-fw" aria-hidden="true"></i> {{ lang('MARKETPLACE_REPORT_AD') }}</summary>
+				<form method="post" action="{{ AD.U_ACTION }}" class="mp-report-form">
+					<select name="report_type" class="inputbox autowidth">
+						<option value="ad">{{ lang('MARKETPLACE_REPORT_TYPE_AD') }}</option>
+						<option value="seller">{{ lang('MARKETPLACE_REPORT_TYPE_SELLER') }}</option>
+					</select>
+					<textarea name="report_reason" rows="3" class="inputbox" placeholder="{{ lang('MARKETPLACE_REPORT_REASON') }}" required></textarea>
+					<input type="hidden" name="action" value="report">
+					<input type="submit" name="submit_action" value="{{ lang('MARKETPLACE_REPORT_SEND') }}" class="button">
+					{{ S_FORM_TOKEN }}
+				</form>
+		</details>
+	{% endif %}
+</div>
+
+
+<script>
+(function () {
+	'use strict';
+
+	var reveal = document.querySelector('[data-mp-phone-reveal]');
+	if (reveal && window.fetch) {
+		reveal.addEventListener('click', function (event) {
+			event.preventDefault();
+			if (reveal.getAttribute('aria-busy') === 'true') {
+				return;
+			}
+			reveal.setAttribute('aria-busy', 'true');
+			fetch(reveal.href, { credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' } })
+				.then(function (response) { if (!response.ok) { throw new Error(); } return response.json(); })
+				.then(function (data) {
+					if (!data || !data.phone) { throw new Error(); }
+					var link = document.createElement('a');
+					link.className = reveal.className + ' is-revealed';
+					link.href = 'tel:' + data.tel;
+					link.textContent = data.phone;
+					reveal.parentNode.replaceChild(link, reveal);
+				})
+				['catch'](function () { window.location.href = reveal.href; });
+		});
+	}
+
+	var galleries = document.querySelectorAll('[data-mp-gallery]');
+	for (var i = 0; i < galleries.length; i++) {
+		(function (gallery) {
+			var mainLink = gallery.querySelector('[data-mp-gallery-main]');
+			var mainImg = gallery.querySelector('[data-mp-gallery-main-img]');
+			var thumbs = gallery.querySelectorAll('[data-mp-gallery-thumb]');
+			var canHoverZoom = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+			if (!mainLink || !mainImg) {
+				return;
+			}
+
+			function resetZoom() {
+				mainImg.style.transformOrigin = '50% 50%';
+				mainImg.style.transform = 'scale(1)';
+				mainLink.classList.remove('is-zooming');
+			}
+
+			mainLink.addEventListener('click', function (event) {
+					event.preventDefault();
+					var overlay = document.createElement('div');
+					overlay.className = 'mp-lightbox';
+					overlay.innerHTML = '<button type=\"button\" class=\"mp-lightbox-close\" aria-label=\"Close\">×</button><img src=\"' + mainLink.getAttribute('href') + '\" alt=\"\">';
+					document.body.appendChild(overlay);
+					overlay.addEventListener('click', function () { document.body.removeChild(overlay); });
+				});
+
+				if (canHoverZoom) {
+				mainLink.classList.add('is-zoomable');
+				mainLink.addEventListener('mousemove', function (event) {
+					var rect = mainLink.getBoundingClientRect();
+					var x = ((event.clientX - rect.left) / rect.width) * 100;
+					var y = ((event.clientY - rect.top) / rect.height) * 100;
+					mainImg.style.transformOrigin = x + '% ' + y + '%';
+					mainImg.style.transform = 'scale(2.2)';
+					mainLink.classList.add('is-zooming');
+				});
+				mainLink.addEventListener('mouseleave', resetZoom);
+			}
+
+			function showThumb() {
+					var src = this.getAttribute('data-src');
+					if (!src) {
+						return;
+					}
+
+					mainImg.setAttribute('src', src);
+					mainLink.setAttribute('href', src);
+					resetZoom();
+
+					for (var k = 0; k < thumbs.length; k++) {
+						thumbs[k].classList.remove('active');
+					}
+					this.classList.add('active');
+			}
+
+			for (var j = 0; j < thumbs.length; j++) {
+				thumbs[j].addEventListener('click', showThumb);
+				if (canHoverZoom) {
+					thumbs[j].addEventListener('mouseenter', showThumb);
+				}
+			}
+		})(galleries[i]);
+	}
+})();
+</script>
+
+{% if S_SHARE %}
+<script>
+(function () {
+	var button = document.querySelector('.mp-share-copy');
+	if (!button) { return; }
+	button.addEventListener('click', function () {
+		var url = button.getAttribute('data-url');
+		var done = function () {
+			var label = button.textContent;
+			button.textContent = button.getAttribute('data-done');
+			setTimeout(function () { button.textContent = label; }, 2000);
+		};
+		if (navigator.clipboard && window.isSecureContext) {
+			navigator.clipboard.writeText(url).then(done, function () { window.prompt('', url); });
+		} else {
+			window.prompt('', url);
+		}
+	});
+})();
+</script>
+{% endif %}
+{% include 'overall_footer.html' %}

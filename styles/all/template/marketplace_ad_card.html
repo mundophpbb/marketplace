@@ -1,0 +1,49 @@
+{# ============================================================
+   marketplace_ad_card.html
+   Reusable ad card: listing (grid and list view), seller page, similar ads, more ads, UCP overview.
+   ============================================================ #}
+
+<article class="mp-card{% if ad.S_IS_FEATURED %} mp-card-featured{% endif %}{% if ad.S_IS_BOOSTED %} mp-card-boosted{% endif %}{% if ad.ad_status != 1 %} mp-card-muted{% endif %}{% if ad.S_IS_RESERVED %} mp-card-reserved{% endif %}">
+	<div class="mp-card-media-wrap">
+		<a href="{{ ad.U_VIEW }}" class="mp-card-media" tabindex="-1" aria-hidden="true">
+			{% if ad.MAIN_IMAGE %}
+				<img src="{{ ad.MAIN_IMAGE }}" alt="" loading="lazy">
+			{% else %}
+				<span class="mp-no-image"><i class="icon fa-camera fa-fw" aria-hidden="true"></i>{{ lang('MARKETPLACE_NO_IMAGE') }}</span>
+			{% endif %}
+		</a>
+
+		<span class="mp-card-flags">
+			{% if ad.S_IS_FEATURED %}<span class="mp-flag mp-flag-featured">{{ lang('MARKETPLACE_FEATURED') }}</span>{% endif %}
+			{% if ad.S_IS_BOOSTED and not ad.S_IS_FEATURED %}<span class="mp-flag mp-flag-boosted">{{ lang('MARKETPLACE_BOOSTED') }}</span>{% endif %}
+			{% if ad.S_IS_RESERVED %}<span class="mp-flag mp-flag-reserved">{{ lang('MARKETPLACE_RESERVED') }}</span>{% endif %}
+			{% if ad.ad_status != 1 %}<span class="mp-flag mp-flag-status status-{{ ad.ad_status }}">{{ ad.STATUS_LANG }}</span>{% endif %}
+		</span>
+
+		<span class="mp-card-tools">
+			{% if ad.U_FAVORITE %}<a href="{{ ad.U_FAVORITE }}" class="mp-card-tool mp-card-fav{% if ad.S_IS_FAVORITE %} is-active{% endif %}" title="{{ ad.S_IS_FAVORITE ? lang('MARKETPLACE_FAVORITE_REMOVE') : lang('MARKETPLACE_FAVORITE_ADD') }}" aria-label="{{ ad.S_IS_FAVORITE ? lang('MARKETPLACE_FAVORITE_REMOVE')|e('html_attr') : lang('MARKETPLACE_FAVORITE_ADD')|e('html_attr') }}"><i class="icon {{ ad.S_IS_FAVORITE ? 'fa-heart' : 'fa-heart-o' }} fa-fw" aria-hidden="true"></i></a>{% endif %}
+			{% if ad.U_COMPARE %}<a href="{{ ad.U_COMPARE }}" class="mp-card-tool" title="{{ lang('MARKETPLACE_COMPARE_ADD')|e('html_attr') }}" aria-label="{{ lang('MARKETPLACE_COMPARE_ADD')|e('html_attr') }}"><i class="icon fa-exchange fa-fw" aria-hidden="true"></i></a>{% endif %}
+		</span>
+	</div>
+
+	<div class="mp-card-body">
+		<h4 class="mp-card-title"><a href="{{ ad.U_VIEW }}">{{ ad.ad_title }}</a></h4>
+
+		{% if S_SHOW_PRICE and ad.AD_PRICE_DISPLAY %}
+			<div class="mp-card-price">{{ ad.AD_PRICE_SHORT|default(ad.AD_PRICE_DISPLAY) }}</div>
+		{% endif %}
+
+		<div class="mp-card-perks">
+			{% if ad.S_SHIPS %}<span class="mp-perk mp-perk-ship"><i class="icon fa-truck fa-fw" aria-hidden="true"></i>{{ lang('MARKETPLACE_PERK_SHIPPING') }}</span>{% elseif ad.S_PICKUP %}<span class="mp-perk"><i class="icon fa-map-marker fa-fw" aria-hidden="true"></i>{{ lang('MARKETPLACE_PERK_PICKUP') }}</span>{% endif %}
+			{% if ad.S_PRICE_NEGOTIABLE %}<span class="mp-perk mp-perk-tag">{{ lang('MARKETPLACE_PRICE_TYPE_NEGOTIABLE') }}</span>{% endif %}
+			{% if S_OFFERS_ENABLED and ad.ad_status == 1 and not ad.S_IS_RESERVED and (ad.ad_price_type == 1 or ad.ad_price_type == 2) %}<span class="mp-perk mp-perk-offer">{{ lang('MARKETPLACE_PERK_OFFERS') }}</span>{% endif %}
+		</div>
+
+		<p class="mp-card-meta">
+			{% if ad.ad_condition != 0 %}<span>{{ ad.AD_CONDITION_LANG }}</span>{% endif %}
+			{% if ad.LOCATION_DISPLAY or ad.ad_location %}<span>{{ ad.LOCATION_DISPLAY|default(ad.ad_location) }}</span>{% endif %}
+		</p>
+
+		<p class="mp-card-seller">{{ lang('MARKETPLACE_SOLD_BY') }} <a href="{{ ad.U_POSTER|default('#') }}"{% if ad.user_colour %} style="color: #{{ ad.user_colour }};"{% endif %}>{{ ad.username }}</a></p>
+	</div>
+</article>

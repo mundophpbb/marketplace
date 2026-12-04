@@ -34,23 +34,33 @@ class ext extends \phpbb\extension\base
 	 */
 	public function enable_step($old_state)
 	{
-		switch ($old_state)
+		// Strict comparisons on purpose: phpBB passes true back while migrations are
+		// still running, and in a loose switch true would match any non-empty string.
+		if ($old_state === false || $old_state === '')
 		{
-				case '':
-				// Fresh enable after purge/failed purge may leave orphan module rows behind.
-				// Clean them only when the extension config is absent, so normal re-enable after disable is not affected.
-				$this->remove_marketplace_modules_before_fresh_install();
+			// Fresh enable after purge/failed purge may leave orphan module rows behind.
+			// Clean them only when the extension config is absent, so normal re-enable after disable is not affected.
+			$this->remove_marketplace_modules_before_fresh_install();
 
-				// Enable the first migration
-				return 'migrations';
-
-			case 'migrations':
-				// Nothing special
-				return parent::enable_step($old_state);
-
-			default:
-				return parent::enable_step($old_state);
+			return 'migrations';
 		}
+
+		if ($old_state === 'notifications')
+		{
+			// Notification types were registered in the previous step: enabling is complete.
+			return false;
+		}
+
+		// Run migrations until they are finished (true = more steps to go).
+		if (parent::enable_step($old_state))
+		{
+			return true;
+		}
+
+		// Then register the marketplace notification types with phpBB.
+		$this->toggle_notification_types('enable');
+
+		return 'notifications';
 	}
 
 	/**
@@ -60,6 +70,14 @@ class ext extends \phpbb\extension\base
 	 */
 	public function disable_step($old_state)
 	{
+		if ($old_state === false || $old_state === '')
+		{
+			// Hide marketplace notifications while the extension is disabled.
+			$this->toggle_notification_types('disable');
+
+			return 'notifications';
+		}
+
 		return parent::disable_step($old_state);
 	}
 
@@ -109,9 +127,59 @@ class ext extends \phpbb\extension\base
 	 */
 	public function purge_step($old_state)
 	{
+		if ($old_state === '' || $old_state === false)
+		{
+			// Delete the marketplace notifications and their types before the schema is reverted.
+			$this->toggle_notification_types('purge');
+		}
+
 		$this->remove_marketplace_modules_for_purge();
 
 		return parent::purge_step($old_state);
+	}
+
+	/**
+	 * Enable, disable or purge the three native notification types.
+	 *
+	 * @param string $action enable|disable|purge
+	 * @return void
+	 */
+	private function toggle_notification_types($action)
+	{
+		if (!$this->container || !$this->container->has('notification_manager'))
+		{
+			return;
+		}
+
+		$types = [
+			'mundophpbb.marketplace.notification.type.alert',
+			'mundophpbb.marketplace.notification.type.trade',
+			'mundophpbb.marketplace.notification.type.ad',
+		];
+
+		try
+		{
+			$manager = $this->container->get('notification_manager');
+			foreach ($types as $type)
+			{
+				if ($action === 'enable')
+				{
+					$manager->enable_notifications($type);
+				}
+				else if ($action === 'disable')
+				{
+					$manager->disable_notifications($type);
+				}
+				else
+				{
+					$manager->purge_notifications($type);
+				}
+			}
+		}
+		catch (\Exception $e)
+		{
+			// Never block enabling/disabling the extension because of notifications.
+		}
 	}
 
 	/**
@@ -153,6 +221,7 @@ class ext extends \phpbb\extension\base
 				'MARKETPLACE_ACP_ADMIN_LOGS',
 				'MARKETPLACE_ACP_PROMOTIONS',
 				'MARKETPLACE_ACP_PAYMENTS',
+				'MARKETPLACE_ACP_HELP',
 				'UCP_MARKETPLACE_TITLE',
 				'UCP_MARKETPLACE_OVERVIEW',
 				'UCP_MARKETPLACE_ADS',
@@ -160,6 +229,8 @@ class ext extends \phpbb\extension\base
 				'UCP_MARKETPLACE_NOTIFICATIONS',
 				'UCP_MARKETPLACE_PURCHASES',
 				'UCP_MARKETPLACE_SALES',
+				'UCP_MARKETPLACE_OFFERS',
+				'UCP_MARKETPLACE_SEARCHES',
 				'UCP_MARKETPLACE_FAVORITES',
 				'UCP_MARKETPLACE_CONVERSATIONS',
 				'UCP_MARKETPLACE_PAYMENTS',

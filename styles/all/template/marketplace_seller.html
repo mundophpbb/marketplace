@@ -1,0 +1,13 @@
+{% include 'overall_header.html' %}
+<div class="mp-shell mp-wide-page mp-seller-page mp-store">
+	<nav class="mp-pdp-crumbs"><a href="{{ U_MARKETPLACE }}">{{ lang('MARKETPLACE') }}</a></nav>
+	<section class="panel mp-seller-public-hero"><div class="inner">
+		<div class="mp-seller-public-grid"><div><span class="mp-seller-emblem" aria-hidden="true"><i class="icon fa-shopping-bag fa-fw"></i></span><p class="mp-eyebrow">{{ lang('MARKETPLACE_PUBLIC_SELLER_PAGE') }}</p><h2><a href="{{ SELLER.U_PROFILE }}"{% if SELLER.user_colour %} style="color:#{{ SELLER.user_colour }}"{% endif %}>{{ SELLER.username }}</a></h2><p>{{ lang('MARKETPLACE_SELLER_MEMBER_SINCE') }} {{ SELLER.MEMBER_SINCE }}</p></div>
+		<div class="mp-seller-public-stats"><span>{% if SELLER_REPUTATION.TOTAL_REVIEWS %}{{ SELLER_REPUTATION.AVERAGE_STARS }} {{ SELLER_REPUTATION.AVERAGE }}/5{% else %}{{ lang('MARKETPLACE_SELLER_NO_REVIEWS') }}{% endif %}</span><span>{{ SELLER_REPUTATION.COMPLETED_SALES }} {{ lang('MARKETPLACE_COMPLETED_SALES') }}</span><span>{{ TOTAL_ADS }} {{ lang('MARKETPLACE_ADS') }}</span></div></div>
+
+	</div></section>
+	<section class="panel"><div class="inner">{% include 'marketplace_trust.html' %}</div></section>
+	{% if S_SELLER_ON_VACATION %}<div class="mp-vacation-public" role="note">{{ lang('MARKETPLACE_SELLER_ON_VACATION') }}</div>{% endif %}
+	<section class="panel"><div class="inner"><h3>{{ lang('MARKETPLACE_SELLER_ACTIVE_ADS') }}</h3>{% if SELLER_CATEGORIES|length %}<nav class="mp-cat-strip"><a class="mp-cat-chip{% if not SELLER_CATEGORY %} is-active{% endif %}" href="{{ U_SELLER_ALL }}">{{ lang('MARKETPLACE_ALL_CATEGORIES') }} ({{ TOTAL_ADS }})</a>{% for cat in SELLER_CATEGORIES %}<a class="mp-cat-chip{% if cat.S_ACTIVE %} is-active{% endif %}" href="{{ cat.U_SELECT }}">{{ cat.cat_name }} ({{ cat.total }})</a>{% endfor %}</nav>{% endif %}{% if ADS|length %}<div class="mp-grid">{% for ad in ADS %}{% INCLUDE 'marketplace_ad_card.html' %}{% endfor %}</div>{% else %}<p>{{ lang('MARKETPLACE_EMPTY_RESULTS_EXPLAIN') }}</p>{% endif %}{% if pagination|length %}<div class="pagination mp-pagination-bottom">{% include 'pagination.html' %}</div>{% endif %}</div></section>
+</div>
+{% include 'overall_footer.html' %}

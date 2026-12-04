@@ -1,0 +1,67 @@
+{% include 'ucp_header.html' %}
+
+<h2>{{ lang('UCP_MARKETPLACE_SEARCHES') }}</h2>
+
+<div class="mp-ucp-shell">
+<div class="panel mp-ucp-section">
+	<div class="inner">
+		<h3>{{ lang('MARKETPLACE_SAVED_SEARCHES_TITLE') }}</h3>
+		<p>{{ lang('MARKETPLACE_SAVED_SEARCHES_EXPLAIN', SAVED_SEARCH_MAX) }}</p>
+
+		{% if not S_SAVED_SEARCHES_ENABLED %}
+			<div class="mp-ucp-empty mp-ucp-empty-small"><strong>{{ lang('MARKETPLACE_SAVED_SEARCHES_DISABLED') }}</strong></div>
+		{% elseif SAVED_SEARCHES|length %}
+			<div class="mp-saved-search-list">
+			{% for search in SAVED_SEARCHES %}
+				<section class="mp-saved-search{% if not search.S_ACTIVE %} is-paused{% endif %}">
+					<div class="mp-saved-search-head">
+						<h4>{{ search.NAME }}</h4>
+						{% if search.S_ACTIVE %}<span class="status-badge status-1">{{ lang('MARKETPLACE_SAVED_SEARCH_ACTIVE') }}</span>{% else %}<span class="status-badge status-4">{{ lang('MARKETPLACE_SAVED_SEARCH_PAUSED') }}</span>{% endif %}
+					</div>
+					<p class="mp-saved-search-summary">{{ search.SUMMARY }}</p>
+
+					<form method="post" action="{{ U_ACTION }}" class="mp-saved-search-form">
+						<input type="hidden" name="action" value="update_search">
+						<input type="hidden" name="search_id" value="{{ search.SEARCH_ID }}">
+						<label>{{ lang('MARKETPLACE_SAVED_SEARCH_NAME') }}<input type="text" name="search_name" value="{{ search.NAME }}" maxlength="100" class="inputbox autowidth"></label>
+						<label>{{ lang('MARKETPLACE_SAVED_SEARCH_FREQUENCY') }}
+							<select name="search_frequency">
+								<option value="1"{% if search.FREQUENCY == 1 %} selected{% endif %}>{{ lang('MARKETPLACE_SAVED_SEARCH_INSTANT') }}</option>
+								<option value="2"{% if search.FREQUENCY == 2 %} selected{% endif %}>{{ lang('MARKETPLACE_SAVED_SEARCH_DAILY') }}</option>
+							</select>
+						</label>
+						{% if S_SAVED_SEARCH_EMAIL_AVAILABLE %}<label class="mp-inline-check"><input type="checkbox" name="search_email" value="1"{% if search.S_EMAIL %} checked{% endif %}> {{ lang('MARKETPLACE_SAVED_SEARCH_EMAIL') }}</label>{% endif %}
+						<label class="mp-inline-check"><input type="checkbox" name="search_active" value="1"{% if search.S_ACTIVE %} checked{% endif %}> {{ lang('MARKETPLACE_SAVED_SEARCH_RECEIVE') }}</label>
+						<div class="mp-saved-search-actions">
+							<input type="submit" name="submit_action" value="{{ lang('SUBMIT') }}" class="button button-small mp-ucp-button button-primary">
+							<a href="{{ search.U_RESULTS }}" class="button button-small mp-ucp-button">{{ lang('MARKETPLACE_SAVED_SEARCH_VIEW_RESULTS') }}</a>
+						</div>
+						{{ S_FORM_TOKEN }}
+					</form>
+
+					<div class="mp-saved-search-meta">
+						<span>{{ lang('MARKETPLACE_SAVED_SEARCH_CREATED') }}{{ lang('COLON') }} {{ search.CREATED }}</span>
+						<span>{{ lang('MARKETPLACE_SAVED_SEARCH_LAST_SENT') }}{{ lang('COLON') }} {{ search.LAST_SENT ?: lang('MARKETPLACE_SAVED_SEARCH_NEVER') }}</span>
+						<span>{{ lang('MARKETPLACE_SAVED_SEARCH_TOTAL_SENT', search.TOTAL_SENT) }}</span>
+						<form method="post" action="{{ U_ACTION }}" class="marketplace-inline-form">
+							<input type="hidden" name="action" value="delete_search">
+							<input type="hidden" name="search_id" value="{{ search.SEARCH_ID }}">
+							<input type="submit" name="submit_action" value="{{ lang('MARKETPLACE_SAVED_SEARCH_DELETE') }}" class="button button-small button-danger mp-ucp-button">
+							{{ S_FORM_TOKEN }}
+						</form>
+					</div>
+				</section>
+			{% endfor %}
+			</div>
+		{% else %}
+			<div class="mp-ucp-empty mp-ucp-empty-small">
+				<strong>{{ lang('MARKETPLACE_SAVED_SEARCHES_EMPTY') }}</strong>
+				<p>{{ lang('MARKETPLACE_SAVED_SEARCHES_EMPTY_EXPLAIN') }}</p>
+				<a href="{{ U_MARKETPLACE_INDEX }}" class="button button-small mp-ucp-button">{{ lang('MARKETPLACE') }}</a>
+			</div>
+		{% endif %}
+	</div>
+</div>
+</div>
+
+{% include 'ucp_footer.html' %}

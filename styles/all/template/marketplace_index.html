@@ -1,0 +1,384 @@
+{% include 'overall_header.html' %}
+
+<div class="mp-shell mp-index mp-store">
+
+	<section class="mp-store-banner" aria-labelledby="mp-store-title">
+		<div class="mp-store-intro">
+			<div class="mp-store-intro-copy">
+				<h1 id="mp-store-title"><i class="icon fa-shopping-bag fa-fw" aria-hidden="true"></i> {{ lang('MARKETPLACE') }}</h1>
+				<p>{{ lang('MARKETPLACE_STOREFRONT_LEAD') }}</p>
+			</div>
+			<div class="mp-store-banner-mark" aria-hidden="true"><i class="icon fa-tags fa-fw"></i></div>
+		</div>
+		<div class="mp-store-top">
+		<form method="get" action="{{ U_FILTER_ACTION }}" class="mp-store-search" role="search">
+			{% for field in SORT_HIDDEN_FIELDS %}{% if field.NAME != 'q' and field.NAME != 'cat_id' %}<input type="hidden" name="{{ field.NAME }}" value="{{ field.VALUE }}">{% endif %}{% endfor %}
+			<label for="mp-q" class="mp-sr-only">{{ lang('MARKETPLACE_SEARCH') }}</label>
+			<input id="mp-q" type="search" name="q" value="{{ FILTER_Q }}" class="inputbox" placeholder="{{ lang('MARKETPLACE_SEARCH_PLACEHOLDER') }}" aria-describedby="mp-search-tips" autocomplete="off">
+			{% if CATEGORIES|length %}
+			<label for="mp-cat" class="mp-sr-only">{{ lang('MARKETPLACE_CATEGORY') }}</label>
+			<select id="mp-cat" name="cat_id">
+				<option value="0">{{ lang('MARKETPLACE_ALL_CATEGORIES') }}</option>
+				{% for cat in CATEGORIES %}<option value="{{ cat.cat_id }}"{% if FILTER_CAT_ID == cat.cat_id %} selected{% endif %}>{{ cat.cat_name }}</option>{% endfor %}
+			</select>
+			{% endif %}
+			<button type="submit" class="mp-store-search-btn" aria-label="{{ lang('MARKETPLACE_SEARCH')|e('html_attr') }}"><i class="icon fa-search fa-fw" aria-hidden="true"></i><span>{{ lang('MARKETPLACE_SEARCH') }}</span></button>
+		</form>
+		{% if S_CAN_POST %}<a href="{{ U_POST_NEW }}" class="button mp-store-sell"><i class="icon fa-plus-circle fa-fw" aria-hidden="true"></i> {{ lang('MARKETPLACE_POST_AD') }}</a>{% endif %}
+		{% if S_MARKETPLACE_HELP %}<a href="{{ U_MARKETPLACE_HELP }}" class="mp-store-help" title="{{ lang('MARKETPLACE_HELP_TITLE')|e('html_attr') }}"><i class="icon fa-question-circle fa-fw" aria-hidden="true"></i><span>{{ lang('MARKETPLACE_HELP_SHORT_LINK') }}</span></a>{% endif %}
+		</div>
+		<p class="mp-search-tips" id="mp-search-tips">{{ lang('MARKETPLACE_SEARCH_TIPS') }}{% if FILTER_Q %} <a href="{{ U_FILTER_RESET }}">{{ lang('MARKETPLACE_FILTER_CLEAR_ALL') }}</a>{% endif %}</p>
+	</section>
+
+	{% if CATEGORY_FACETS|length %}
+		<nav class="mp-cat-strip" aria-label="{{ lang('MARKETPLACE_BROWSE_BY_CATEGORY')|e('html_attr') }}">
+			<a href="{{ U_ALL_CATEGORIES }}" class="mp-cat-chip{% if not FILTER_CAT_ID %} is-active{% endif %}">{{ lang('MARKETPLACE_ALL_CATEGORIES') }}</a>
+			{% for cat in CATEGORY_FACETS %}<a href="{{ cat.U_SELECT }}" class="mp-cat-chip{% if cat.S_ACTIVE %} is-active{% endif %}">{{ cat.LABEL }}</a>{% endfor %}
+		</nav>
+	{% endif %}
+
+	<div class="mp-store-layout">
+		<aside class="mp-facets" aria-label="{{ lang('MARKETPLACE_FILTERS')|e('html_attr') }}">
+			<div class="mp-facets-head">
+				<h2><i class="icon fa-sliders fa-fw" aria-hidden="true"></i> {{ lang('MARKETPLACE_FILTERS') }}</h2>
+				{% if CURRENT_CAT and CURRENT_CAT.cat_desc %}<p class="mp-facets-desc">{{ CURRENT_CAT.cat_desc }}</p>{% endif %}
+			</div>
+
+			<details class="mp-facets-panel" open data-mp-facets>
+				<summary>{{ lang('MARKETPLACE_FILTERS') }}{% if ACTIVE_FILTERS|length %} <span class="mp-facets-count">{{ ACTIVE_FILTERS|length }}</span>{% endif %}</summary>
+
+				{% if ACTIVE_FILTERS|length %}
+					<div class="mp-facet-group mp-active-filters">
+						<div class="mp-chip-list">
+							{% for chip in ACTIVE_FILTERS %}<a href="{{ chip.U_REMOVE }}" class="mp-filter-chip" title="{{ lang('MARKETPLACE_FILTER_REMOVE')|e('html_attr') }}">{{ chip.LABEL }} <span aria-hidden="true">×</span></a>{% endfor %}
+						</div>
+						<a href="{{ U_FILTER_RESET }}" class="mp-facet-clear">{{ lang('MARKETPLACE_FILTER_CLEAR_ALL') }}</a>
+					</div>
+				{% endif %}
+
+				{% if CATEGORY_FACETS|length %}
+				<div class="mp-facet-group">
+					<h3>{{ lang('MARKETPLACE_CATEGORIES') }}</h3>
+					<ul class="mp-facet-list">
+						{% for cat in CATEGORY_FACETS %}
+							{% if not FILTER_CAT_ID or cat.S_ACTIVE %}<li><a href="{{ cat.U_SELECT }}"{% if cat.S_ACTIVE %} class="is-active"{% endif %}>{{ cat.LABEL }}</a> <span class="mp-facet-count">{{ cat.COUNT }}</span></li>{% endif %}
+						{% endfor %}
+						{% if FILTER_CAT_ID %}<li><a href="{{ U_ALL_CATEGORIES }}" class="mp-facet-back">{{ lang('MARKETPLACE_ALL_CATEGORIES') }}</a></li>{% endif %}
+					</ul>
+				</div>
+				{% endif %}
+
+				{% if CONDITION_FACETS|length %}
+				<div class="mp-facet-group">
+					<h3>{{ lang('MARKETPLACE_CONDITION') }}</h3>
+					<ul class="mp-facet-list">
+						{% for option in CONDITION_FACETS %}<li><a href="{{ option.S_ACTIVE ? U_ANY_CONDITION : option.U_SELECT }}"{% if option.S_ACTIVE %} class="is-active"{% endif %}>{{ option.LABEL }}</a></li>{% endfor %}
+					</ul>
+				</div>
+				{% endif %}
+
+				{% if TYPE_FACETS|length %}
+				<div class="mp-facet-group">
+					<h3>{{ lang('MARKETPLACE_AD_TYPE') }}</h3>
+					<ul class="mp-facet-list">
+						{% for option in TYPE_FACETS %}<li><a href="{{ option.S_ACTIVE ? U_ANY_TYPE : option.U_SELECT }}"{% if option.S_ACTIVE %} class="is-active"{% endif %}>{{ option.LABEL }}</a></li>{% endfor %}
+					</ul>
+				</div>
+				{% endif %}
+
+				<form method="get" action="{{ U_FILTER_ACTION }}" class="mp-facet-form">
+					{% if FILTER_Q %}<input type="hidden" name="q" value="{{ FILTER_Q }}">{% endif %}
+					{% if FILTER_CAT_ID %}<input type="hidden" name="cat_id" value="{{ FILTER_CAT_ID }}">{% endif %}
+					{% for option in AD_CONDITION_OPTIONS %}{% if option.SELECTED and option.VALUE > 0 %}<input type="hidden" name="ad_condition" value="{{ option.VALUE }}">{% endif %}{% endfor %}
+					{% for option in AD_TYPE_OPTIONS %}{% if option.SELECTED and option.VALUE > 0 %}<input type="hidden" name="ad_type" value="{{ option.VALUE }}">{% endif %}{% endfor %}
+					{% if FILTER_LOCATION %}<input type="hidden" name="location" value="{{ FILTER_LOCATION }}">{% endif %}
+					{% for option in SORT_OPTIONS %}{% if option.SELECTED and option.VALUE %}<input type="hidden" name="sort" value="{{ option.VALUE }}">{% endif %}{% endfor %}
+
+					<div class="mp-facet-group">
+						<h3>{{ lang('MARKETPLACE_PRICE') }}</h3>
+						<div class="mp-price-range">
+							<input type="text" name="price_min" value="{{ FILTER_PRICE_MIN }}" class="inputbox" inputmode="decimal" placeholder="{{ lang('MARKETPLACE_PRICE_MIN') }}" aria-label="{{ lang('MARKETPLACE_PRICE_MIN')|e('html_attr') }}">
+							<span aria-hidden="true">–</span>
+							<input type="text" name="price_max" value="{{ FILTER_PRICE_MAX }}" class="inputbox" inputmode="decimal" placeholder="{{ lang('MARKETPLACE_PRICE_MAX') }}" aria-label="{{ lang('MARKETPLACE_PRICE_MAX')|e('html_attr') }}">
+							<button type="submit" class="mp-price-go" aria-label="{{ lang('MARKETPLACE_FILTER_APPLY')|e('html_attr') }}"><i class="icon fa-chevron-right fa-fw" aria-hidden="true"></i></button>
+						</div>
+						{% if PRICE_SLIDER %}
+						<div class="mp-price-slider" data-mp-price-slider data-min="{{ PRICE_SLIDER.MIN }}" data-max="{{ PRICE_SLIDER.MAX }}" data-currency="{{ PRICE_SLIDER.CURRENCY|e('html_attr') }}" hidden>
+							<div class="mp-price-slider-track">
+								<span class="mp-price-slider-fill" data-mp-fill></span>
+								<input type="range" min="0" max="1000" step="1" value="0" data-mp-thumb="min" aria-label="{{ lang('MARKETPLACE_PRICE_MIN')|e('html_attr') }}">
+								<input type="range" min="0" max="1000" step="1" value="1000" data-mp-thumb="max" aria-label="{{ lang('MARKETPLACE_PRICE_MAX')|e('html_attr') }}">
+							</div>
+							<div class="mp-price-slider-labels" aria-hidden="true"><span data-mp-label="min"></span><span data-mp-label="max"></span></div>
+						</div>
+						{% endif %}
+					</div>
+
+					<div class="mp-facet-group">
+						<h3>{{ lang('MARKETPLACE_LOCATION') }}</h3>
+						<div class="mp-facet-fields">
+							{% if S_SHOW_CITY %}<input type="text" name="city" value="{{ FILTER_CITY }}" class="inputbox" placeholder="{{ lang('MARKETPLACE_CITY') }}" aria-label="{{ lang('MARKETPLACE_CITY')|e('html_attr') }}">{% endif %}
+							<select name="region" id="mp-filter-region" aria-label="{{ lang('MARKETPLACE_REGION')|e('html_attr') }}">
+								<option value="">{{ lang('MARKETPLACE_REGION') }}</option>
+								{% for option in REGION_OPTIONS %}<option value="{{ option.VALUE }}"{% if option.SELECTED %} selected{% endif %}>{{ option.LABEL }}</option>{% endfor %}
+							</select>
+							{% if S_LOCATION_PRESETS_ENABLED and COUNTRY_OPTIONS|length %}
+								<select name="country" id="mp-filter-country" aria-label="{{ lang('MARKETPLACE_COUNTRY')|e('html_attr') }}">
+									<option value="" data-parent="">{{ lang('MARKETPLACE_COUNTRY') }}</option>
+									{% for option in COUNTRY_OPTIONS %}<option value="{{ option.VALUE }}" data-parent="{{ option.PARENT }}"{% if option.SELECTED %} selected{% endif %}>{{ option.LABEL }}</option>{% endfor %}
+								</select>
+							{% else %}
+								<input type="text" name="country" value="{{ FILTER_COUNTRY }}" class="inputbox" placeholder="{{ lang('MARKETPLACE_COUNTRY') }}" aria-label="{{ lang('MARKETPLACE_COUNTRY')|e('html_attr') }}">
+							{% endif %}
+						</div>
+					</div>
+
+					<div class="mp-facet-group">
+						<label class="mp-facet-check"><input type="checkbox" name="with_image" value="1"{% if FILTER_WITH_IMAGE %} checked{% endif %}> {{ lang('MARKETPLACE_WITH_IMAGES') }}</label>
+						{% if STATUS_OPTIONS|length > 1 %}
+						<label class="mp-facet-select">{{ lang('MARKETPLACE_STATUS') }}
+							<select name="status">
+								{% for option in STATUS_OPTIONS %}<option value="{{ option.VALUE }}"{% if option.SELECTED %} selected{% endif %}>{{ option.LABEL }}</option>{% endfor %}
+							</select>
+						</label>
+						{% endif %}
+					</div>
+
+					<button type="submit" class="button button-primary mp-facet-apply">{{ lang('MARKETPLACE_FILTER_APPLY') }}</button>
+				</form>
+			</details>
+		</aside>
+
+		<main class="mp-results">
+			<div class="mp-results-bar">
+				<div class="mp-results-heading"><h2>{{ MARKETPLACE_TITLE|default(lang('MARKETPLACE')) }}</h2><p class="mp-results-total">{% if FILTER_Q %}{{ lang('MARKETPLACE_RESULTS_FOR', TOTAL_ADS, FILTER_Q) }}{% else %}{{ lang('MARKETPLACE_RESULTS_COUNT', TOTAL_ADS) }}{% endif %}</p></div>
+				<div class="mp-results-tools">
+					<form method="get" action="{{ U_FILTER_ACTION }}" class="mp-sort-form">
+						{% for field in SORT_HIDDEN_FIELDS %}<input type="hidden" name="{{ field.NAME }}" value="{{ field.VALUE }}">{% endfor %}
+						<label for="mp-sort">{{ lang('MARKETPLACE_SORT_BY') }}</label>
+						<select id="mp-sort" name="sort" onchange="this.form.submit()">
+							{% for option in SORT_OPTIONS %}<option value="{{ option.VALUE }}"{% if option.SELECTED %} selected{% endif %}>{{ option.LABEL }}</option>{% endfor %}
+						</select>
+						<noscript><input type="submit" class="button" value="{{ lang('MARKETPLACE_FILTER_APPLY') }}"></noscript>
+					</form>
+					<div class="mp-view-toggle" role="group" aria-label="{{ lang('MARKETPLACE_VIEW_MODE')|e('html_attr') }}">
+						<button type="button" data-mp-view="grid" class="is-active" title="{{ lang('MARKETPLACE_VIEW_GRID')|e('html_attr') }}" aria-pressed="true"><i class="icon fa-th-large fa-fw" aria-hidden="true"></i><span class="mp-sr-only">{{ lang('MARKETPLACE_VIEW_GRID') }}</span></button>
+						<button type="button" data-mp-view="list" title="{{ lang('MARKETPLACE_VIEW_LIST')|e('html_attr') }}" aria-pressed="false"><i class="icon fa-list fa-fw" aria-hidden="true"></i><span class="mp-sr-only">{{ lang('MARKETPLACE_VIEW_LIST') }}</span></button>
+					</div>
+					<a href="{{ U_COMPARE_PAGE }}" class="mp-results-link"><i class="icon fa-exchange fa-fw" aria-hidden="true"></i> {{ lang('MARKETPLACE_COMPARE') }}</a>
+				</div>
+			</div>
+
+			{% if S_CAN_SAVE_SEARCH %}
+				<div class="mp-save-search{% if S_SEARCH_ALREADY_SAVED %} is-saved{% endif %}">
+					<div class="mp-save-search-text">
+						<strong><i class="icon fa-bell-o fa-fw" aria-hidden="true"></i> {{ S_SEARCH_ALREADY_SAVED ? lang('MARKETPLACE_SAVED_SEARCH_IS_SAVED') : lang('MARKETPLACE_SAVED_SEARCH_CTA') }}</strong>
+						<span>{{ SAVE_SEARCH_SUMMARY }}</span>
+					</div>
+					{% if S_SEARCH_ALREADY_SAVED %}
+						<a href="{{ U_UCP_SEARCHES }}" class="button">{{ lang('MARKETPLACE_SAVED_SEARCH_MANAGE') }}</a>
+					{% else %}
+						<form method="post" action="{{ U_SAVE_SEARCH }}">
+							{% for field in SAVE_SEARCH_FIELDS %}<input type="hidden" name="{{ field.NAME }}" value="{{ field.VALUE }}">{% endfor %}
+							<button type="submit" class="button">{{ lang('MARKETPLACE_SAVED_SEARCH_SAVE') }}</button>
+							{{ S_FORM_TOKEN_SAVE_SEARCH }}
+						</form>
+					{% endif %}
+				</div>
+			{% endif %}
+
+			{% if ADS|length %}
+				<div class="mp-grid mp-results-grid" data-mp-results>
+					{% for ad in ADS %}
+						{% INCLUDE 'marketplace_ad_card.html' %}
+					{% endfor %}
+				</div>
+			{% else %}
+				<div class="mp-empty-state">
+					<span class="mp-empty-icon" aria-hidden="true"><i class="icon fa-search fa-fw"></i></span>
+					<h3>{{ lang('MARKETPLACE_EMPTY_RESULTS_TITLE') }}</h3>
+					<p>{{ lang('MARKETPLACE_EMPTY_RESULTS_EXPLAIN') }}</p>
+					<div class="mp-empty-actions">
+						<a href="{{ U_FILTER_RESET }}" class="button button-primary">{{ lang('MARKETPLACE_FILTER_RESET') }}</a>
+						{% if S_CAN_POST %}<a href="{{ U_POST_NEW }}" class="button">{{ lang('MARKETPLACE_POST_AD') }}</a>{% endif %}
+					</div>
+				</div>
+			{% endif %}
+
+			{% if pagination|length %}
+				<div class="pagination mp-pagination-bottom">{% include 'pagination.html' %}</div>
+			{% endif %}
+		</main>
+	</div>
+</div>
+
+<script>
+(function () {
+	'use strict';
+
+	// Filters start collapsed on small screens.
+	var facets = document.querySelector('[data-mp-facets]');
+	if (facets && window.matchMedia && window.matchMedia('(max-width: 900px)').matches) {
+		facets.removeAttribute('open');
+	}
+
+	// Grid / list view, remembered in this browser.
+	var results = document.querySelector('[data-mp-results]');
+	var buttons = document.querySelectorAll('[data-mp-view]');
+	function setView(mode) {
+		if (!results) { return; }
+		results.classList.toggle('is-list', mode === 'list');
+		for (var i = 0; i < buttons.length; i++) {
+			var on = buttons[i].getAttribute('data-mp-view') === mode;
+			buttons[i].classList.toggle('is-active', on);
+			buttons[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+		}
+	}
+	var saved = null;
+	try { saved = window.localStorage.getItem('mpListingView'); } catch (e) {}
+	if (saved === 'list') { setView('list'); }
+	for (var b = 0; b < buttons.length; b++) {
+		buttons[b].addEventListener('click', function () {
+			var mode = this.getAttribute('data-mp-view');
+			setView(mode);
+			try { window.localStorage.setItem('mpListingView', mode); } catch (e) {}
+		});
+	}
+
+	// Price range slider: a convenience on top of the min / max fields, which stay the
+	// source of truth (they are what the form submits). Wide price ranges use a
+	// logarithmic scale so cheap items are not squeezed into the first few pixels.
+	(function () {
+		var box = document.querySelector('[data-mp-price-slider]');
+		if (!box) { return; }
+		var form = box.closest('form');
+		var fieldMin = form ? form.querySelector('input[name="price_min"]') : null;
+		var fieldMax = form ? form.querySelector('input[name="price_max"]') : null;
+		var thumbMin = box.querySelector('[data-mp-thumb="min"]');
+		var thumbMax = box.querySelector('[data-mp-thumb="max"]');
+		var fill = box.querySelector('[data-mp-fill]');
+		var labelMin = box.querySelector('[data-mp-label="min"]');
+		var labelMax = box.querySelector('[data-mp-label="max"]');
+		var lo = parseInt(box.getAttribute('data-min'), 10) || 0;
+		var hi = parseInt(box.getAttribute('data-max'), 10) || 0;
+		var currency = box.getAttribute('data-currency') || '';
+		if (!fieldMin || !fieldMax || !thumbMin || !thumbMax || hi <= lo) { return; }
+
+		var STEPS = 1000;
+		var useLog = lo >= 1 && hi / lo > 20;
+		var number;
+		try {
+			number = new Intl.NumberFormat(document.documentElement.lang || undefined, { maximumFractionDigits: 0 });
+		} catch (e) {
+			number = { format: function (v) { return String(v); } };
+		}
+
+		function nice(v) {
+			if (v < 100) { return Math.round(v); }
+			var unit = Math.pow(10, Math.floor(Math.log(v) / Math.LN10) - 1);
+			return Math.round(v / unit) * unit;
+		}
+		function toValue(pos) {
+			if (pos <= 0) { return lo; }
+			if (pos >= STEPS) { return hi; }
+			var t = pos / STEPS;
+			var v = useLog ? lo * Math.pow(hi / lo, t) : lo + (hi - lo) * t;
+			return Math.min(hi, Math.max(lo, nice(v)));
+		}
+		function toPos(v) {
+			if (v === null || v <= lo) { return 0; }
+			if (v >= hi) { return STEPS; }
+			var t = useLog ? Math.log(v / lo) / Math.log(hi / lo) : (v - lo) / (hi - lo);
+			return Math.round(t * STEPS);
+		}
+		// Same reading rules as the server: "1.250,50", "1,250.50", "1250".
+		function parsePrice(text) {
+			var s = String(text || '').replace(/[^0-9,.]/g, '');
+			if (s === '' || s === ',' || s === '.') { return null; }
+			var c = s.lastIndexOf(','), d = s.lastIndexOf('.');
+			if (c > -1 && d > -1) {
+				s = c > d ? s.replace(/\./g, '').replace(',', '.') : s.replace(/,/g, '');
+			} else if (c > -1) {
+				s = /,\d{1,2}$/.test(s) ? s.replace(',', '.') : s.replace(/,/g, '');
+			} else if (d > -1 && !/\.\d{1,2}$/.test(s)) {
+				s = s.replace(/\./g, '');
+			}
+			var v = parseFloat(s);
+			return isNaN(v) || v <= 0 ? null : v;
+		}
+		function money(v) {
+			return (currency ? currency + ' ' : '') + number.format(v);
+		}
+
+		// typedMin / typedMax: values typed in the fields, shown as typed instead of the
+		// rounded value of the thumb position.
+		function paint(typedMin, typedMax) {
+			var a = parseInt(thumbMin.value, 10), b = parseInt(thumbMax.value, 10);
+			if (fill) {
+				fill.style.left = (a / STEPS * 100) + '%';
+				fill.style.right = (100 - b / STEPS * 100) + '%';
+			}
+			var vMin = typedMin ? Math.min(hi, Math.max(lo, typedMin)) : toValue(a);
+			var vMax = typedMax ? Math.min(hi, Math.max(lo, typedMax)) : toValue(b);
+			if (labelMin) { labelMin.textContent = money(vMin); }
+			if (labelMax) { labelMax.textContent = money(vMax) + (b >= STEPS ? '+' : ''); }
+			thumbMin.setAttribute('aria-valuetext', money(vMin));
+			thumbMax.setAttribute('aria-valuetext', money(vMax));
+			// Keep the lower thumb reachable when both sit at the right end.
+			thumbMin.style.zIndex = a > STEPS * 0.9 ? 3 : 2;
+		}
+		function fromFields() {
+			var min = parsePrice(fieldMin.value), max = parsePrice(fieldMax.value);
+			if (min !== null && max !== null && min > max) {
+				var swap = min; min = max; max = swap;
+			}
+			thumbMin.value = toPos(min);
+			thumbMax.value = max === null ? STEPS : toPos(max);
+			paint(min, max);
+		}
+		function fromThumb(e) {
+			var a = parseInt(thumbMin.value, 10), b = parseInt(thumbMax.value, 10);
+			if (a > b) {
+				if (e.target === thumbMin) { thumbMin.value = b; } else { thumbMax.value = a; }
+				a = parseInt(thumbMin.value, 10); b = parseInt(thumbMax.value, 10);
+			}
+			// A thumb at the end of the track means "no limit" on that side.
+			fieldMin.value = a <= 0 ? '' : String(toValue(a));
+			fieldMax.value = b >= STEPS ? '' : String(toValue(b));
+			paint();
+		}
+
+		thumbMin.addEventListener('input', fromThumb);
+		thumbMax.addEventListener('input', fromThumb);
+		fieldMin.addEventListener('input', fromFields);
+		fieldMax.addEventListener('input', fromFields);
+		box.hidden = false;
+		fromFields();
+	}());
+
+	// Countries that depend on the chosen region.
+	var region = document.getElementById('mp-filter-region');
+	var country = document.getElementById('mp-filter-country');
+	var linked = {{ S_COUNTRY_DEPENDS_REGION ? 'true' : 'false' }};
+	if (!region || !country || country.tagName.toLowerCase() !== 'select') {
+		return;
+	}
+	function syncCountryOptions() {
+		var parent = region.value;
+		Array.prototype.forEach.call(country.options, function (option) {
+			if (!option.value) { return; }
+			var optionParent = option.getAttribute('data-parent') || '';
+			var visible = !linked || optionParent === '' || optionParent === parent;
+			option.disabled = !visible;
+			option.hidden = !visible;
+		});
+		if (country.selectedOptions.length && country.selectedOptions[0].disabled) {
+			country.value = '';
+		}
+	}
+	region.addEventListener('change', syncCountryOptions);
+	syncCountryOptions();
+}());
+</script>
+
+{% include 'overall_footer.html' %}

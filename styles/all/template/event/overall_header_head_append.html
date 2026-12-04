@@ -1,0 +1,26 @@
+{% if S_MARKETPLACE_ENABLED %}
+	{% INCLUDECSS '@mundophpbb_marketplace/marketplace.css' %}
+{% endif %}
+{% if MP_FEED_URL %}
+	<link rel="alternate" type="application/rss+xml" title="{{ MP_FEED_TITLE|e('html_attr') }}" href="{{ MP_FEED_URL }}">
+{% endif %}
+{% if MP_SEO %}
+	{% if MP_SEO.S_NOINDEX %}
+	<meta name="robots" content="noindex, nofollow">
+	{% else %}
+	<meta name="description" content="{{ MP_SEO.DESCRIPTION }}">
+	<meta property="og:type" content="product">
+	<meta property="og:title" content="{{ MP_SEO.TITLE }}">
+	{% if MP_SEO.DESCRIPTION %}<meta property="og:description" content="{{ MP_SEO.DESCRIPTION }}">{% endif %}
+	<meta property="og:url" content="{{ MP_SEO.URL }}">
+	{% if MP_SEO.SITE_NAME %}<meta property="og:site_name" content="{{ MP_SEO.SITE_NAME }}">{% endif %}
+	{% if MP_SEO.IMAGE %}<meta property="og:image" content="{{ MP_SEO.IMAGE }}">{% endif %}
+	{% if MP_SEO.PRICE %}
+	<meta property="product:price:amount" content="{{ MP_SEO.PRICE }}">
+	<meta property="product:price:currency" content="{{ MP_SEO.CURRENCY }}">
+	<meta property="product:availability" content="{{ MP_SEO.AVAILABILITY }}">
+	{% endif %}
+	<meta name="twitter:card" content="{{ MP_SEO.IMAGE ? 'summary_large_image' : 'summary' }}">
+	{% if MP_SEO.JSON_LD %}<script type="application/ld+json">{{ MP_SEO.JSON_LD }}</script>{% endif %}
+	{% endif %}
+{% endif %}

@@ -1,0 +1,117 @@
+{% include 'overall_header.html' %}
+
+<div class="mp-shell mp-help">
+
+	<section class="mp-help-hero">
+		<p class="mp-help-eyebrow"><a href="{{ U_MARKETPLACE }}">{{ lang('MARKETPLACE') }}</a></p>
+		<h1>{{ lang('MARKETPLACE_HELP_TITLE') }}</h1>
+		<p class="mp-help-lead">{{ lang('MARKETPLACE_HELP_LEAD') }}</p>
+		<div class="mp-help-search" role="search">
+			<i class="icon fa-search fa-fw" aria-hidden="true"></i>
+			<label for="mp-help-q" class="mp-sr-only">{{ lang('MARKETPLACE_HELP_SEARCH') }}</label>
+			<input id="mp-help-q" type="search" class="inputbox" placeholder="{{ lang('MARKETPLACE_HELP_SEARCH_PLACEHOLDER')|e('html_attr') }}" autocomplete="off" data-mp-help-search>
+		</div>
+	</section>
+
+	{% if HELP_SECTIONS|length %}
+		<nav class="mp-help-topics" aria-label="{{ lang('MARKETPLACE_HELP_TOPICS')|e('html_attr') }}" data-mp-help-topics>
+			{% for section in HELP_SECTIONS %}
+				<a href="#help-{{ section.KEY }}" class="mp-help-topic">
+					<span class="mp-help-topic-icon"><i class="icon {{ section.ICON }} fa-fw" aria-hidden="true"></i></span>
+					<span class="mp-help-topic-text"><strong>{{ section.TITLE }}</strong><small>{{ lang('MARKETPLACE_HELP_ARTICLES', section.COUNT) }}</small></span>
+				</a>
+			{% endfor %}
+		</nav>
+
+		<p class="mp-help-noresults" hidden data-mp-help-empty>{{ lang('MARKETPLACE_HELP_NO_RESULTS') }}</p>
+
+		<div class="mp-help-sections">
+			{% for section in HELP_SECTIONS %}
+				<section class="mp-help-section" id="help-{{ section.KEY }}" data-mp-help-section>
+					<h2><i class="icon {{ section.ICON }} fa-fw" aria-hidden="true"></i> {{ section.TITLE }}</h2>
+					<div class="mp-help-list">
+						{% for article in section.ARTICLES %}
+							<details class="mp-help-article" id="{{ article.SLUG }}" data-mp-help-article data-search="{{ (section.TITLE ~ ' ' ~ article.SEARCH)|e('html_attr') }}">
+								<summary>{{ article.TITLE }}</summary>
+								<div class="mp-help-body">{{ article.BODY }}</div>
+								<p class="mp-help-permalink"><a href="{{ U_HELP }}#{{ article.SLUG }}">{{ lang('MARKETPLACE_HELP_LINK') }}</a></p>
+							</details>
+						{% endfor %}
+					</div>
+				</section>
+			{% endfor %}
+		</div>
+	{% else %}
+		<p class="mp-help-noresults">{{ lang('MARKETPLACE_HELP_EMPTY') }}</p>
+	{% endif %}
+
+	<section class="mp-help-cta">
+		<div>
+			<strong>{{ lang('MARKETPLACE_HELP_STILL_NEED') }}</strong>
+			<p>{{ lang('MARKETPLACE_HELP_STILL_NEED_EXPLAIN') }}</p>
+		</div>
+		<div class="mp-help-cta-actions">
+			{% if not S_GUEST %}<a href="{{ U_MARKETPLACE_UCP }}" class="button">{{ lang('MARKETPLACE_UCP_GO_PANEL') }}</a>{% endif %}
+			{% if U_CONTACT_US %}<a href="{{ U_CONTACT_US }}" class="button">{{ lang('MARKETPLACE_HELP_CONTACT') }}</a>{% endif %}
+		</div>
+	</section>
+</div>
+
+<script>
+(function () {
+	var input = document.querySelector('[data-mp-help-search]');
+	var articles = [].slice.call(document.querySelectorAll('[data-mp-help-article]'));
+	var sections = [].slice.call(document.querySelectorAll('[data-mp-help-section]'));
+	var topics = document.querySelector('[data-mp-help-topics]');
+	var empty = document.querySelector('[data-mp-help-empty]');
+
+	function fold(text) {
+		text = String(text || '').toLowerCase();
+		return text.normalize ? text.normalize('NFD').replace(/[̀-ͯ]/g, '') : text;
+	}
+
+	articles.forEach(function (article) {
+		article._text = fold(article.getAttribute('data-search'));
+	});
+
+	function filter() {
+		var words = fold(input.value).split(/\s+/).filter(function (w) { return w.length > 1; });
+		var shown = 0;
+		articles.forEach(function (article) {
+			var match = words.every(function (w) { return article._text.indexOf(w) !== -1; });
+			article.hidden = !match;
+			if (words.length) { article.open = match; }
+			if (match) { shown++; }
+		});
+		sections.forEach(function (section) {
+			section.hidden = !section.querySelector('[data-mp-help-article]:not([hidden])');
+		});
+		if (topics) { topics.hidden = words.length > 0; }
+		if (empty) { empty.hidden = shown > 0; }
+		if (!words.length) {
+			articles.forEach(function (article) { article.open = false; });
+		}
+	}
+
+	function openFromHash() {
+		var id = decodeURIComponent(location.hash.replace(/^#/, ''));
+		if (!id) { return; }
+		var target = document.getElementById(id);
+		if (target && target.hasAttribute('data-mp-help-article')) {
+			target.open = true;
+			target.scrollIntoView({ block: 'start' });
+		}
+	}
+
+	if (input) {
+		input.addEventListener('input', filter);
+		input.addEventListener('keydown', function (e) {
+			if (e.key === 'Escape') { input.value = ''; filter(); }
+		});
+	}
+	window.addEventListener('hashchange', openFromHash);
+	openFromHash();
+})();
+</script>
+
+{% include 'overall_footer.html' %}

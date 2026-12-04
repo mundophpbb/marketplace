@@ -1,0 +1,77 @@
+{# ============================================================
+   marketplace_ucp_ad_card.html — UCP › My ads row (owner view)
+   Main actions as buttons, the rest under "More actions".
+   ============================================================ #}
+<article class="mp-uad mp-uad-s{{ ad.ad_status }}">
+	<a href="{{ ad.U_VIEW }}" class="mp-uad-thumb" tabindex="-1" aria-hidden="true">
+		{% if ad.MAIN_IMAGE %}<img src="{{ ad.MAIN_IMAGE }}" alt="" loading="lazy">{% else %}<i class="icon fa-camera fa-fw" aria-hidden="true"></i>{% endif %}
+	</a>
+
+	<div class="mp-uad-main">
+		<div class="mp-uad-chips">
+			{% if S_CAN_BULK and (ad.ad_status == 1 or ad.ad_status == 6) %}<label><input type="checkbox" form="mp-bulk-form" name="bulk_ids[]" value="{{ ad.ad_id }}"> {{ lang('MARKETPLACE_BULK_ITEM') }}</label>{% endif %}
+			<span class="mp-chip mp-chip-status-{{ ad.ad_status }}">{{ ad.STATUS_LANG }}</span>
+			{% if ad.S_IS_FEATURED %}<span class="mp-chip mp-chip-featured">{{ lang('MARKETPLACE_FEATURED') }}</span>{% endif %}
+			{% if ad.S_IS_BOOSTED %}<span class="mp-chip mp-chip-boosted">{{ lang('MARKETPLACE_BOOSTED') }}</span>{% endif %}
+			{% if ad.S_IS_RESERVED %}<span class="mp-chip mp-chip-reserved">{{ lang('MARKETPLACE_RESERVED') }}</span>{% endif %}
+		</div>
+		<h3 class="mp-uad-title"><a href="{{ ad.U_VIEW }}">{{ ad.ad_title }}</a></h3>
+		{% if ad.AD_PRICE_DISPLAY %}<div class="mp-uad-price">{{ ad.AD_PRICE_DISPLAY }}</div>{% endif %}
+		<p class="mp-uad-meta">
+			{% if ad.cat_name %}<span>{{ ad.cat_name }}</span>{% endif %}
+			<span>{{ ad.AD_TYPE_LANG }}</span>
+			{% if ad.ad_condition != 0 %}<span>{{ ad.AD_CONDITION_LANG }}</span>{% endif %}
+			{% if ad.AD_QUANTITY_LANG %}<span>{{ ad.AD_QUANTITY_LANG }}</span>{% endif %}
+		</p>
+
+		{% if ad.ad_status == 0 %}<p class="mp-uad-note is-pending">{{ lang('MARKETPLACE_UCP_PENDING_EXPLAIN') }}</p>{% endif %}
+		{% if ad.ad_status == 3 %}<p class="mp-uad-note is-expired">{{ lang('MARKETPLACE_UCP_EXPIRED_EXPLAIN') }}</p>{% endif %}
+		{% if ad.ad_status == 4 %}<p class="mp-uad-note is-hidden">{{ lang('MARKETPLACE_UCP_HIDDEN_EXPLAIN') }}{% if ad.ad_hidden_reason %} <strong>{{ lang('MARKETPLACE_HIDDEN_REASON') }}:</strong> {{ ad.ad_hidden_reason }}{% endif %}</p>{% endif %}
+		{% if ad.ad_status == 5 %}<p class="mp-uad-note is-draft">{{ lang('MARKETPLACE_UCP_DRAFT_EXPLAIN') }}</p>{% endif %}
+		{% if ad.ad_status == 6 %}<p class="mp-uad-note is-paused">{{ lang('MARKETPLACE_UCP_PAUSED_EXPLAIN') }}{% if ad.AD_PAUSED_REMAINING_LANG %} {{ ad.AD_PAUSED_REMAINING_LANG }}{% endif %}</p>{% endif %}
+
+		<p class="mp-uad-dates">
+			{% if ad.AD_EXPIRES_DISPLAY and ad.ad_status != 6 %}<span>{{ lang('MARKETPLACE_EXPIRES_ON') }}: {{ ad.AD_EXPIRES_DISPLAY }}</span>{% endif %}
+			{% if ad.AD_EXPIRED_AT_DISPLAY %}<span>{{ lang('MARKETPLACE_EXPIRED_ON') }}: {{ ad.AD_EXPIRED_AT_DISPLAY }}</span>{% endif %}
+			{% if ad.AD_LAST_RENEWED_DISPLAY %}<span>{{ lang('MARKETPLACE_LAST_RENEWED') }}: {{ ad.AD_LAST_RENEWED_DISPLAY }}</span>{% endif %}
+			{% if ad.AD_NEXT_BUMP_DISPLAY %}<span>{{ lang('MARKETPLACE_NEXT_BUMP') }}: {{ ad.AD_NEXT_BUMP_DISPLAY }}</span>{% endif %}
+			{% if ad.AD_FEATURED_UNTIL_DISPLAY %}<span>{{ lang('MARKETPLACE_FEATURED_UNTIL') }}: {{ ad.AD_FEATURED_UNTIL_DISPLAY }}</span>{% endif %}
+			{% if ad.AD_BOOSTED_UNTIL_DISPLAY %}<span>{{ lang('MARKETPLACE_BOOSTED_UNTIL') }}: {{ ad.AD_BOOSTED_UNTIL_DISPLAY }}</span>{% endif %}
+		</p>
+	</div>
+
+	<div class="mp-uad-side">
+		<ul class="mp-uad-stats" aria-label="{{ lang('MARKETPLACE_AD_STATS')|e('html_attr') }}">
+			<li><strong>{{ ad.ad_views }}</strong><span>{{ lang('MARKETPLACE_STAT_VIEWS') }}</span></li>
+			<li><strong>{{ ad.AD_CONTACTS }}</strong><span>{{ lang('MARKETPLACE_STAT_CONTACTS') }}</span></li>
+			<li><strong>{{ ad.AD_FAVORITES }}</strong><span>{{ lang('MARKETPLACE_STAT_FAVORITES') }}</span></li>
+		</ul>
+
+		<div class="mp-uad-actions">
+			{% if ad.S_CAN_RESUME %}
+				<form method="post" action="{{ ad.U_ACTION }}" class="marketplace-inline-form"><input type="hidden" name="action" value="resume"><input type="submit" name="submit_action" value="{{ lang('MARKETPLACE_RESUME_AD') }}" class="button button-primary">{{ S_FORM_TOKEN }}</form>
+			{% elseif ad.S_CAN_RENEW and ad.ad_status == 3 %}
+				<form method="post" action="{{ ad.U_ACTION }}" class="marketplace-inline-form"><input type="hidden" name="action" value="renew"><input type="submit" name="submit_action" value="{{ lang('MARKETPLACE_REPUBLISH_AD') }}" class="button button-primary">{{ S_FORM_TOKEN }}</form>
+			{% endif %}
+			{% if ad.U_EDIT %}<a href="{{ ad.U_EDIT }}" class="button{% if ad.ad_status == 5 %} button-primary{% endif %}">{{ ad.ad_status == 5 ? lang('MARKETPLACE_DRAFT_CONTINUE_EDITING') : lang('MARKETPLACE_EDIT_AD') }}</a>{% endif %}
+
+			<details class="mp-more">
+				<summary>{{ lang('MARKETPLACE_MORE_ACTIONS') }}</summary>
+				<div class="mp-more-menu">
+					{% if ad.U_COPY %}<a href="{{ ad.U_COPY }}" class="mp-more-item"><i class="icon fa-copy fa-fw" aria-hidden="true"></i>{{ lang('MARKETPLACE_COPY_AD') }}</a>{% endif %}
+					<a href="{{ ad.U_VIEW }}" class="mp-more-item"><i class="icon fa-external-link fa-fw" aria-hidden="true"></i>{{ lang('MARKETPLACE_VIEW_AD') }}</a>
+					{% if ad.S_CAN_MARK_SOLD %}<form method="post" action="{{ ad.U_ACTION }}"><input type="hidden" name="action" value="mark_sold"><button type="submit" name="submit_action" value="1" class="mp-more-item"><i class="icon fa-check-circle fa-fw" aria-hidden="true"></i>{{ lang('MARKETPLACE_MARK_AS_SOLD') }}</button>{{ S_FORM_TOKEN }}</form>{% endif %}
+					{% if ad.S_CAN_TOGGLE_RESERVED %}<form method="post" action="{{ ad.U_ACTION }}"><input type="hidden" name="action" value="{{ ad.S_IS_RESERVED ? 'unreserve' : 'reserve' }}"><button type="submit" name="submit_action" value="1" class="mp-more-item"><i class="icon fa-bookmark-o fa-fw" aria-hidden="true"></i>{{ ad.S_IS_RESERVED ? lang('MARKETPLACE_UNMARK_RESERVED') : lang('MARKETPLACE_MARK_RESERVED') }}</button>{{ S_FORM_TOKEN }}</form>{% endif %}
+					{% if ad.S_CAN_BUMP %}<form method="post" action="{{ ad.U_ACTION }}"><input type="hidden" name="action" value="bump"><button type="submit" name="submit_action" value="1" class="mp-more-item"><i class="icon fa-arrow-up fa-fw" aria-hidden="true"></i>{{ lang('MARKETPLACE_BUMP_AD') }}</button>{{ S_FORM_TOKEN }}</form>{% endif %}
+					{% if ad.S_CAN_RENEW and ad.ad_status != 3 %}<form method="post" action="{{ ad.U_ACTION }}"><input type="hidden" name="action" value="renew"><button type="submit" name="submit_action" value="1" class="mp-more-item"><i class="icon fa-refresh fa-fw" aria-hidden="true"></i>{{ lang('MARKETPLACE_RENEW_AD') }}</button>{{ S_FORM_TOKEN }}</form>{% endif %}
+					{% if ad.S_CAN_PAUSE %}<form method="post" action="{{ ad.U_ACTION }}"><input type="hidden" name="action" value="pause"><button type="submit" name="submit_action" value="1" class="mp-more-item"><i class="icon fa-pause fa-fw" aria-hidden="true"></i>{{ lang('MARKETPLACE_PAUSE_AD') }}</button>{{ S_FORM_TOKEN }}</form>{% endif %}
+					{% if ad.S_CAN_MANAGE_STOCK %}
+						<form method="post" action="{{ ad.U_ACTION }}"><input type="hidden" name="action" value="stock_increase"><button type="submit" name="submit_action" value="1" class="mp-more-item"><i class="icon fa-plus fa-fw" aria-hidden="true"></i>{{ lang('MARKETPLACE_STOCK_INCREASE') }}</button>{{ S_FORM_TOKEN }}</form>
+						<form method="post" action="{{ ad.U_ACTION }}"><input type="hidden" name="action" value="stock_decrease"><button type="submit" name="submit_action" value="1" class="mp-more-item"><i class="icon fa-minus fa-fw" aria-hidden="true"></i>{{ lang('MARKETPLACE_STOCK_DECREASE') }}</button>{{ S_FORM_TOKEN }}</form>
+					{% endif %}
+					{% if ad.U_DELETE %}<a href="{{ ad.U_DELETE }}" class="mp-more-item is-danger"><i class="icon fa-trash-o fa-fw" aria-hidden="true"></i>{{ lang('MARKETPLACE_DELETE_AD') }}</a>{% endif %}
+				</div>
+			</details>
+		</div>
+	</div>
+</article>
