@@ -1,0 +1,127 @@
+mundophpbb_marketplace_index:
+    path: /marketplace
+    defaults: { _controller: mundophpbb.marketplace.controller.main:index }
+
+mundophpbb_marketplace_category:
+    path: /marketplace/category/{cat_id}
+    defaults: { _controller: mundophpbb.marketplace.controller.main:category }
+    requirements:
+        cat_id: \d+
+
+mundophpbb_marketplace_view:
+    path: /marketplace/ad/{ad_id}
+    defaults: { _controller: mundophpbb.marketplace.controller.main:view }
+    requirements:
+        ad_id: \d+
+
+# Same page with a readable slug (/marketplace/ad/42/bicicleta-caloi-aro-29).
+# Used by the canonical URL, sitemap and share links; the slug is cosmetic.
+mundophpbb_marketplace_view_slug:
+    path: /marketplace/ad/{ad_id}/{slug}
+    defaults: { _controller: mundophpbb.marketplace.controller.main:view }
+    requirements:
+        ad_id: \d+
+        slug: '[a-z0-9-]+'
+
+mundophpbb_marketplace_help:
+    path: /marketplace/help
+    defaults: { _controller: mundophpbb.marketplace.controller.main:help }
+
+mundophpbb_marketplace_sitemap:
+    path: /marketplace/sitemap.xml
+    defaults: { _controller: mundophpbb.marketplace.controller.main:sitemap }
+
+mundophpbb_marketplace_feed:
+    path: /marketplace/feed.xml
+    defaults: { _controller: mundophpbb.marketplace.controller.main:feed, cat_id: 0 }
+
+mundophpbb_marketplace_feed_category:
+    path: /marketplace/category/{cat_id}/feed.xml
+    defaults: { _controller: mundophpbb.marketplace.controller.main:feed }
+    requirements:
+        cat_id: \d+
+
+mundophpbb_marketplace_image:
+    path: /marketplace/image/{image_id}
+    defaults: { _controller: mundophpbb.marketplace.controller.main:image }
+    requirements:
+        image_id: \d+
+
+mundophpbb_marketplace_post:
+    path: /marketplace/post
+    defaults: { _controller: mundophpbb.marketplace.controller.main:post }
+
+mundophpbb_marketplace_edit:
+    path: /marketplace/edit/{ad_id}
+    defaults: { _controller: mundophpbb.marketplace.controller.main:edit }
+    requirements:
+        ad_id: \d+
+
+mundophpbb_marketplace_delete:
+    path: /marketplace/delete/{ad_id}
+    defaults: { _controller: mundophpbb.marketplace.controller.main:delete }
+    requirements:
+        ad_id: \d+
+
+# UCP routes (handled via ucp controller too, but can use main or dedicated)
+mundophpbb_marketplace_ucp:
+    path: /ucp/marketplace
+    defaults: { _controller: mundophpbb.marketplace.controller.ucp:main }
+
+
+mundophpbb_marketplace_payment:
+    path: /marketplace/payment/{context}/{id}
+    defaults: { _controller: mundophpbb.marketplace.controller.main:payment }
+    requirements:
+        context: purchase|promotion
+        id: \d+
+
+
+mundophpbb_marketplace_paypal_ipn:
+    path: /marketplace/paypal/ipn
+    defaults: { _controller: mundophpbb.marketplace.controller.main:paypal_ipn }
+
+
+mundophpbb_marketplace_seller:
+    path: /marketplace/seller/{user_id}
+    defaults: { _controller: mundophpbb.marketplace.controller.main:seller }
+    requirements:
+        user_id: \d+
+
+mundophpbb_marketplace_favorite:
+    path: /marketplace/favorite/{ad_id}
+    defaults: { _controller: mundophpbb.marketplace.controller.main:favorite }
+    requirements:
+        ad_id: \d+
+
+mundophpbb_marketplace_compare:
+    path: /marketplace/compare
+    defaults: { _controller: mundophpbb.marketplace.controller.main:compare }
+
+mundophpbb_marketplace_compare_add:
+    path: /marketplace/compare/add/{ad_id}
+    defaults: { _controller: mundophpbb.marketplace.controller.main:compare_add }
+    requirements:
+        ad_id: \d+
+
+mundophpbb_marketplace_compare_remove:
+    path: /marketplace/compare/remove/{ad_id}
+    defaults: { _controller: mundophpbb.marketplace.controller.main:compare_remove }
+    requirements:
+        ad_id: \d+
+
+mundophpbb_marketplace_compare_clear:
+    path: /marketplace/compare/clear
+    defaults: { _controller: mundophpbb.marketplace.controller.main:compare_clear }
+
+mundophpbb_marketplace_search_save:
+    path: /marketplace/searches/save
+    defaults: { _controller: mundophpbb.marketplace.controller.main:save_search }
+    methods: [POST]
+
+mundophpbb_marketplace_contact:
+    path: /marketplace/contact/{ad_id}/{method}
+    defaults: { _controller: mundophpbb.marketplace.controller.main:contact }
+    requirements:
+        ad_id: \d+
+        method: pm|whatsapp|phone

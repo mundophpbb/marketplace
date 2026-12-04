@@ -1,0 +1,38 @@
+{% INCLUDECSS '@mundophpbb_marketplace/acp_marketplace.css' %}
+{% include 'overall_header.html' %}
+
+<div class="mkt-admin">
+
+<header class="mkt-hero">
+	<div class="mkt-hero-icon" aria-hidden="true"><i class="icon fa-shopping-cart fa-fw"></i></div>
+	<div class="mkt-hero-text">
+		<h1>{{ lang('MARKETPLACE_TITLE') }}{% if MKT_EXT_VERSION %} <span class="mkt-version">v{{ MKT_EXT_VERSION }}</span>{% endif %}</h1>
+		<p>{{ lang('MARKETPLACE_ACP_HERO_EXPLAIN') }}</p>
+	</div>
+	<div class="mkt-hero-status">
+		{% if S_MKT_ENABLED %}<span class="mkt-pill mkt-pill-on"><i class="icon fa-check fa-fw" aria-hidden="true"></i> {{ lang('MARKETPLACE_ACP_STATUS_ACTIVE') }}</span>
+		{% else %}<span class="mkt-pill mkt-pill-warn"><i class="icon fa-exclamation-triangle fa-fw" aria-hidden="true"></i> {{ lang('MARKETPLACE_ACP_STATUS_INACTIVE') }}</span>{% endif %}
+		{% if U_MKT_PUBLIC %}<a class="mkt-pill mkt-pill-off" href="{{ U_MKT_PUBLIC }}" target="_blank" rel="noopener"><i class="icon fa-external-link fa-fw" aria-hidden="true"></i> {{ lang('MARKETPLACE_ACP_OPEN_MARKETPLACE') }}</a>{% endif %}
+	</div>
+</header>
+
+<div class="mkt-layout">
+<nav class="mkt-nav" aria-label="{{ lang('MARKETPLACE_TITLE') }}">
+{% for group in mkt_groups %}
+	<div class="mkt-nav-group mkt-nav-{{ group.KEY }}">
+		<span class="mkt-nav-title">{{ group.TITLE }}</span>
+		<ul>
+		{% for tab in group.tabs %}<li><a href="{{ tab.URL }}"{% if tab.ACTIVE %} class="mkt-current" aria-current="page"{% endif %}><i class="icon {{ tab.ICON }} fa-fw" aria-hidden="true"></i><span>{{ tab.TITLE }}</span>{% if tab.COUNT %}<span class="mkt-nav-count" title="{{ lang('MARKETPLACE_ACP_PENDING_ITEMS') }}">{{ tab.COUNT }}</span>{% endif %}</a></li>{% endfor %}
+		</ul>
+	</div>
+{% endfor %}
+</nav>
+
+<main class="mkt-main">
+{% if MKT_TAB_TITLE %}
+<div class="mkt-page-head">
+	<h2><i class="icon {{ MKT_TAB_ICON }} fa-fw" aria-hidden="true"></i> {{ MKT_TAB_TITLE }}</h2>
+</div>
+{% if MKT_TAB_EXPLAIN %}<p class="mkt-lead">{{ MKT_TAB_EXPLAIN }}</p>{% endif %}
+{% endif %}
+{% if not S_MKT_ENABLED and MKT_TAB != 'settings' %}<div class="mkt-alert mkt-alert-warn"><i class="icon fa-exclamation-triangle fa-fw" aria-hidden="true"></i><p>{{ lang('MARKETPLACE_ACP_DISABLED_NOTICE') }}</p></div>{% endif %}

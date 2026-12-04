@@ -1,0 +1,144 @@
+{% include 'acp_marketplace_header.html' %}
+
+{% if S_HELP_FORM %}
+<form method="post" action="{{ U_ACTION }}" id="mkt-help-form">
+	<fieldset>
+		<legend><i class="icon fa-pencil fa-fw" aria-hidden="true"></i> {{ S_HELP_EDIT ? lang('MARKETPLACE_HELP_EDIT') : lang('MARKETPLACE_HELP_ADD') }}</legend>
+
+		{% if HELP_ERROR %}<div class="errorbox"><p>{{ HELP_ERROR }}</p></div>{% endif %}
+
+		<dl>
+			<dt><label for="help_title">{{ lang('MARKETPLACE_HELP_FIELD_TITLE') ~ lang('COLON') }}</label></dt>
+			<dd><input type="text" id="help_title" name="help_title" value="{{ HELP_FORM.title }}" class="inputbox" maxlength="255" required></dd>
+		</dl>
+		<dl>
+			<dt><label for="help_section">{{ lang('MARKETPLACE_HELP_FIELD_SECTION') ~ lang('COLON') }}</label></dt>
+			<dd><select id="help_section" name="help_section">{% for option in HELP_SECTION_OPTIONS %}<option value="{{ option.KEY }}"{% if option.S_SELECTED %} selected{% endif %}>{{ option.TITLE }}</option>{% endfor %}</select></dd>
+		</dl>
+		<dl>
+			<dt><label for="help_slug">{{ lang('MARKETPLACE_HELP_FIELD_SLUG') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_HELP_FIELD_SLUG_EXPLAIN') }}</span></dt>
+			<dd><input type="text" id="help_slug" name="help_slug" value="{{ HELP_FORM.slug }}" class="inputbox autowidth" maxlength="76" pattern="[a-z0-9-]*" placeholder="{{ lang('MARKETPLACE_HELP_FIELD_SLUG_AUTO')|e('html_attr') }}"></dd>
+		</dl>
+		<dl>
+			<dt><label for="help_body">{{ lang('MARKETPLACE_HELP_FIELD_BODY') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_HELP_FIELD_BODY_EXPLAIN') }}</span></dt>
+			<dd>
+				<div class="mkt-help-bbcodes" role="toolbar" aria-label="BBCode">
+					<button type="button" class="button2" data-bb="[b]|[/b]"><strong>B</strong></button>
+					<button type="button" class="button2" data-bb="[i]|[/i]"><em>I</em></button>
+					<button type="button" class="button2" data-bb="[list]&#10;[*]|&#10;[/list]">{{ lang('MARKETPLACE_HELP_BB_LIST') }}</button>
+					<button type="button" class="button2" data-bb="[list=1]&#10;[*]|&#10;[/list]">{{ lang('MARKETPLACE_HELP_BB_STEPS') }}</button>
+					<button type="button" class="button2" data-bb="[url=https://]|[/url]">{{ lang('MARKETPLACE_HELP_BB_LINK') }}</button>
+				</div>
+				<textarea id="help_body" name="help_body" rows="14" class="inputbox mkt-help-body" required>{{ HELP_FORM.body }}</textarea>
+			</dd>
+		</dl>
+		<dl>
+			<dt><label>{{ lang('MARKETPLACE_HELP_FIELD_ENABLED') ~ lang('COLON') }}</label></dt>
+			<dd><div class="mkt-switch" role="radiogroup"><input type="radio" id="help_enabled_1" name="help_enabled" value="1"{% if HELP_FORM.enabled %} checked{% endif %}><label for="help_enabled_1">{{ lang('YES') }}</label><input type="radio" id="help_enabled_0" name="help_enabled" value="0"{% if not HELP_FORM.enabled %} checked{% endif %}><label for="help_enabled_0">{{ lang('NO') }}</label></div></dd>
+		</dl>
+
+		<div class="mkt-help-vars">
+			<strong>{{ lang('MARKETPLACE_HELP_PLACEHOLDERS') }}</strong>
+			<p>{{ lang('MARKETPLACE_HELP_PLACEHOLDERS_EXPLAIN') }}</p>
+			<ul>{% for var in HELP_PLACEHOLDERS %}<li><button type="button" class="mkt-help-var" data-bb="{{ var.NAME }}|"><code>{{ var.NAME }}</code></button> <span>= {{ var.VALUE }}</span></li>{% endfor %}</ul>
+		</div>
+
+		<p class="submit-buttons">
+			{% if S_HELP_EDIT %}<input type="hidden" name="help_id" value="{{ HELP_FORM.help_id }}"><input type="hidden" name="action" value="edit">{% else %}<input type="hidden" name="action" value="add">{% endif %}
+			<input class="button1" type="submit" name="submit" value="{{ lang('SUBMIT') }}">
+			<a href="{{ U_ACTION }}" class="button2">{{ lang('CANCEL') }}</a>
+		</p>
+		{{ S_FORM_TOKEN }}
+	</fieldset>
+</form>
+<script>
+(function () {
+	var area = document.getElementById('help_body');
+	[].forEach.call(document.querySelectorAll('#mkt-help-form [data-bb]'), function (btn) {
+		btn.addEventListener('click', function () {
+			var parts = btn.getAttribute('data-bb').split('|');
+			var start = area.selectionStart, end = area.selectionEnd, value = area.value;
+			var inner = value.slice(start, end);
+			area.value = value.slice(0, start) + parts[0] + inner + (parts[1] || '') + value.slice(end);
+			area.focus();
+			var caret = start + parts[0].length + inner.length;
+			area.setSelectionRange(caret, caret);
+		});
+	});
+})();
+</script>
+{% else %}
+
+<div class="mkt-card mkt-help-summary">
+	<form method="post" action="{{ U_ACTION }}" class="mkt-help-settings">
+		<div class="mkt-help-setting">
+			<span>{{ lang('MARKETPLACE_HELP_SETTING_ENABLED') }}</span>
+			<div class="mkt-switch" role="radiogroup"><input type="radio" id="mh_on_1" name="marketplace_help_enabled" value="1"{% if S_HELP_ENABLED %} checked{% endif %}><label for="mh_on_1">{{ lang('YES') }}</label><input type="radio" id="mh_on_0" name="marketplace_help_enabled" value="0"{% if not S_HELP_ENABLED %} checked{% endif %}><label for="mh_on_0">{{ lang('NO') }}</label></div>
+		</div>
+		<div class="mkt-help-setting">
+			<span>{{ lang('MARKETPLACE_HELP_SETTING_SAFETY') }}<br><small>{{ lang('MARKETPLACE_HELP_SETTING_SAFETY_EXPLAIN') }}</small></span>
+			<div class="mkt-switch" role="radiogroup"><input type="radio" id="mh_st_1" name="marketplace_help_safety_tips" value="1"{% if S_HELP_SAFETY_TIPS %} checked{% endif %}><label for="mh_st_1">{{ lang('YES') }}</label><input type="radio" id="mh_st_0" name="marketplace_help_safety_tips" value="0"{% if not S_HELP_SAFETY_TIPS %} checked{% endif %}><label for="mh_st_0">{{ lang('NO') }}</label></div>
+		</div>
+		<input class="button2" type="submit" name="submit_settings" value="{{ lang('SUBMIT') }}">
+		{{ S_FORM_TOKEN }}
+	</form>
+	<div class="mkt-help-toolbar">
+		<span class="mkt-pill mkt-pill-on">{{ lang('MARKETPLACE_HELP_COUNT', HELP_ENABLED_COUNT, HELP_TOTAL) }}</span>
+		<a href="{{ U_HELP_PUBLIC }}" class="button2" target="_blank" rel="noopener"><i class="icon fa-external-link fa-fw" aria-hidden="true"></i> {{ lang('MARKETPLACE_HELP_VIEW_PUBLIC') }}</a>
+		<a href="{{ U_HELP_ADD }}" class="button1"><i class="icon fa-plus fa-fw" aria-hidden="true"></i> {{ lang('MARKETPLACE_HELP_ADD') }}</a>
+		<form method="post" action="{{ U_ACTION }}" class="mkt-inline">
+			<input type="hidden" name="action" value="import_additions">
+			<button type="submit" name="submit_action" value="1" class="button1"><i class="icon fa-download fa-fw" aria-hidden="true"></i> {{ lang('MARKETPLACE_HELP_IMPORT') }}</button>
+			{{ S_FORM_TOKEN }}
+		</form>
+		<form method="post" action="{{ U_ACTION }}" class="mkt-inline">
+			<input type="hidden" name="action" value="restore">
+			<button type="submit" name="submit_action" value="1" class="button2"><i class="icon fa-undo fa-fw" aria-hidden="true"></i> {{ lang('MARKETPLACE_HELP_RESTORE') }}</button>
+			{{ S_FORM_TOKEN }}
+		</form>
+	</div>
+</div>
+<p>{{ lang('MARKETPLACE_HELP_IMPORT_EXPLAIN') }}</p>
+
+{% for group in HELP_GROUPS %}
+	<fieldset class="mkt-help-group">
+		<legend><i class="icon {{ group.ICON }} fa-fw" aria-hidden="true"></i> {{ group.TITLE }} <span class="mkt-help-count">{{ group.ARTICLES|length }}</span></legend>
+		{% if group.ARTICLES|length %}
+		<div class="mkt-table"><table class="table1 zebra-table mkt-help-table">
+			<thead><tr><th>{{ lang('MARKETPLACE_HELP_FIELD_TITLE') }}</th><th class="mkt-help-col-date">{{ lang('MARKETPLACE_HELP_UPDATED') }}</th><th class="mkt-help-col-actions">{{ lang('ACTION') }}</th></tr></thead>
+			<tbody>
+			{% for article in group.ARTICLES %}
+				<tr{% if not article.S_ENABLED %} class="mkt-help-off"{% endif %}>
+					<td><a href="{{ article.U_EDIT }}"><strong>{{ article.TITLE }}</strong></a>{% if not article.S_ENABLED %} <span class="mkt-pill mkt-pill-warn">{{ lang('MARKETPLACE_HELP_HIDDEN') }}</span>{% endif %}<br><small>#{{ article.SLUG }}</small></td>
+					<td class="mkt-help-col-date">{{ article.UPDATED }}</td>
+					<td class="mkt-help-col-actions">
+						<form method="post" action="{{ U_ACTION }}" class="mkt-inline">
+							<input type="hidden" name="help_id" value="{{ article.ID }}">
+							{{ S_FORM_TOKEN }}
+							<button type="submit" name="action" value="move_up" class="button2 mkt-icon-btn" title="{{ lang('MOVE_UP')|e('html_attr') }}"{% if article.S_FIRST %} disabled{% endif %}><i class="icon fa-arrow-up fa-fw" aria-hidden="true"></i></button>
+							<button type="submit" name="action" value="move_down" class="button2 mkt-icon-btn" title="{{ lang('MOVE_DOWN')|e('html_attr') }}"{% if article.S_LAST %} disabled{% endif %}><i class="icon fa-arrow-down fa-fw" aria-hidden="true"></i></button>
+							<button type="submit" name="action" value="toggle" class="button2">{{ article.S_ENABLED ? lang('MARKETPLACE_HELP_HIDE') : lang('MARKETPLACE_HELP_SHOW') }}</button>
+							<input type="hidden" name="submit_action" value="1">
+						</form>
+						<a href="{{ article.U_EDIT }}" class="button2">{{ lang('EDIT') }}</a>
+						<a href="{{ article.U_VIEW }}" class="button2" target="_blank" rel="noopener" title="{{ lang('MARKETPLACE_HELP_VIEW_PUBLIC')|e('html_attr') }}"><i class="icon fa-external-link fa-fw" aria-hidden="true"></i></a>
+						<form method="post" action="{{ U_ACTION }}" class="mkt-inline">
+							<input type="hidden" name="action" value="delete">
+							<input type="hidden" name="help_id" value="{{ article.ID }}">
+							<button type="submit" name="submit_action" value="1" class="button2">{{ lang('DELETE') }}</button>
+							{{ S_FORM_TOKEN }}
+						</form>
+					</td>
+				</tr>
+			{% endfor %}
+			</tbody>
+		</table></div>
+		{% else %}
+		<p class="mkt-help-empty">{{ lang('MARKETPLACE_HELP_SECTION_EMPTY') }}</p>
+		{% endif %}
+		<p class="mkt-help-add"><a href="{{ group.U_ADD }}"><i class="icon fa-plus fa-fw" aria-hidden="true"></i> {{ lang('MARKETPLACE_HELP_ADD_HERE') }}</a></p>
+	</fieldset>
+{% endfor %}
+{% endif %}
+
+{% include 'acp_marketplace_footer.html' %}

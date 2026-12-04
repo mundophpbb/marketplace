@@ -1,0 +1,180 @@
+{% include 'acp_marketplace_header.html' %}
+
+
+<form method="get" action="{{ U_ACTION }}" class="marketplace-acp-toolbar">{{ S_MKT_GET_FIELDS }}
+	<fieldset>
+		<label>{{ lang('MARKETPLACE_FILTER_STATUS') }}{{ lang('COLON') }}
+			<select name="status">
+				<option value="-1">{{ lang('ALL') }}</option>
+				<option value="0"{% if S_FILTER == 0 %} selected{% endif %}>{{ lang('MARKETPLACE_STATUS_PENDING') }}</option>
+				<option value="1"{% if S_FILTER == 1 %} selected{% endif %}>{{ lang('MARKETPLACE_STATUS_ACTIVE') }}</option>
+				<option value="2"{% if S_FILTER == 2 %} selected{% endif %}>{{ lang('MARKETPLACE_STATUS_SOLD') }}</option>
+				<option value="3"{% if S_FILTER == 3 %} selected{% endif %}>{{ lang('MARKETPLACE_STATUS_EXPIRED') }}</option>
+				<option value="4"{% if S_FILTER == 4 %} selected{% endif %}>{{ lang('MARKETPLACE_STATUS_HIDDEN') }}</option>
+			</select>
+		</label>
+		<label>{{ lang('MARKETPLACE_SEARCH') }}{{ lang('COLON') }} <input type="text" name="q" value="{{ FILTER_Q }}" class="inputbox autowidth" size="28"></label>
+		<input class="button2" type="submit" value="{{ lang('FILTER') }}">
+		<a class="button2" href="{{ U_EXPORT_CSV }}">{{ lang('MARKETPLACE_EXPORT_CSV') }}</a>
+		<div class="marketplace-acp-summary">{{ lang('MARKETPLACE_ACP_ADS_TOTAL', TOTAL_ADS) }}</div>
+	</fieldset>
+</form>
+
+<div class="mkt-table"><table class="table1 zebra-table marketplace-acp-ads-table">
+	<thead>
+		<tr>
+			<th class="mp-col-id">ID</th>
+			<th>{{ lang('MARKETPLACE_ACP_AD_INFO') }}</th>
+			<th class="mp-col-category">{{ lang('MARKETPLACE_CATEGORY') }}</th>
+			<th>{{ lang('MARKETPLACE_POSTED_BY') }}</th>
+			<th class="mp-col-status">{{ lang('MARKETPLACE_STATUS') }}</th>
+			<th class="mp-col-reports">{{ lang('MARKETPLACE_REPORTS') }}</th>
+			<th class="mp-col-expires">{{ lang('MARKETPLACE_EXPIRES_ON') }}</th>
+			<th class="mp-col-views">{{ lang('MARKETPLACE_VIEWS') }}</th>
+			<th class="mp-col-actions">{{ lang('ACTIONS') }}</th>
+		</tr>
+	</thead>
+	<tbody>
+		{% for ad in ads %}
+			<tr>
+				<td class="mp-col-id">{{ ad.ad_id }}</td>
+				<td>
+					<a href="{{ ad.U_VIEW }}" target="_blank" rel="noopener" class="mp-ad-title-main">{{ ad.ad_title }}</a>
+					<span class="mp-ad-title-meta">{{ ad.AD_TYPE_LANG }}{% if ad.ad_condition != 0 %} &bull; {{ ad.AD_CONDITION_LANG }}{% endif %}{% if ad.ad_location %} &bull; {{ ad.ad_location }}{% endif %}</span>
+					{% if ad.AD_PRICE_DISPLAY %}<span class="mp-ad-price">{{ ad.AD_PRICE_DISPLAY }}</span>{% endif %} <span class="mp-ad-price">{{ ad.AD_QUANTITY_LANG }}</span>
+					{% if ad.ad_reserved and ad.ad_status == 1 %}<span class="mp-ad-title-meta"><span class="mp-badge mp-badge-reserved">{{ lang('MARKETPLACE_RESERVED') }}</span></span>{% endif %}
+					{% if ad.S_IS_FEATURED %}<span class="mp-ad-title-meta"><span class="mp-badge mp-badge-featured">{{ lang('MARKETPLACE_FEATURED') }}</span> {{ ad.AD_FEATURED_UNTIL_DISPLAY }}</span>{% endif %}
+					{% if ad.S_IS_BOOSTED %}<span class="mp-ad-title-meta"><span class="mp-badge mp-badge-boosted">{{ lang('MARKETPLACE_BOOSTED') }}</span> {{ ad.AD_BOOSTED_UNTIL_DISPLAY }}</span>{% endif %}
+					{% if ad.AD_LAST_BUMPED_DISPLAY %}<span class="mp-ad-title-meta">{{ lang('MARKETPLACE_LAST_BUMPED') }} {{ ad.AD_LAST_BUMPED_DISPLAY }}</span>{% endif %}
+				</td>
+				<td class="mp-col-category">{{ ad.cat_name|default('—') }}</td>
+				<td>
+					{{ ad.username }}
+					{% if ad.AD_CREATED_DISPLAY %}<span class="mp-ad-date-meta">{{ lang('MARKETPLACE_CREATED') }}{{ lang('COLON') }} {{ ad.AD_CREATED_DISPLAY }}</span>{% endif %}
+				</td>
+				<td class="mp-col-status">
+					<span class="mp-badge mp-badge-status-{{ ad.ad_status }}">{{ ad.STATUS_LANG }}</span>
+					{% if ad.AD_SOLD_AT_DISPLAY %}<span class="mp-ad-date-meta">{{ lang('MARKETPLACE_SOLD_ON') }} {{ ad.AD_SOLD_AT_DISPLAY }}</span>{% endif %}
+					{% if ad.AD_EXPIRED_AT_DISPLAY %}<span class="mp-ad-date-meta">{{ lang('MARKETPLACE_EXPIRED_ON') }} {{ ad.AD_EXPIRED_AT_DISPLAY }}</span>{% endif %}
+					{% if ad.ad_suspicious %}<span class="mp-ad-hidden-reason"><strong>{{ lang('MARKETPLACE_SUSPICIOUS_AD') }}</strong></span>{% endif %}
+					{% if ad.ad_hidden_reason %}<span class="mp-ad-hidden-reason">{{ lang('MARKETPLACE_HIDDEN_REASON') }}{{ lang('COLON') }} {{ ad.ad_hidden_reason }}</span>{% endif %}
+					{% if ad.ad_refusal_reason %}<span class="mp-ad-hidden-reason">{{ lang('MARKETPLACE_REFUSAL_REASON') }}{{ lang('COLON') }} {{ ad.ad_refusal_reason }}</span>{% endif %}
+				</td>
+				<td class="mp-col-reports">
+					{% if ad.OPEN_REPORTS > 0 %}<span class="mp-badge mp-badge-reports">{{ ad.OPEN_REPORTS }}</span>{% else %}<span class="mp-report-muted">0</span>{% endif %}
+				</td>
+				<td class="mp-col-expires">{% if ad.AD_EXPIRES_DISPLAY %}{{ ad.AD_EXPIRES_DISPLAY }}{% else %}&mdash;{% endif %}</td>
+				<td class="mp-col-views">{{ ad.ad_views }}</td>
+				<td class="actions mp-col-actions">
+					<div class="mp-acp-actions-wrap">
+						<div class="mp-action-group">
+							<span class="mp-action-group-title">{{ lang('MARKETPLACE_ACP_QUICK_ACTIONS') }}</span>
+							<div class="mp-action-row">
+								<a href="{{ ad.U_VIEW }}" target="_blank" rel="noopener" class="button-small">{{ lang('MARKETPLACE_ACP_VIEW_PUBLIC') }}</a>
+
+								{% if ad.ad_status == 0 %}
+									<form method="post" action="{{ U_ACTION }}" class="mp-action-form">
+										<input type="hidden" name="action" value="approve">
+										<input type="hidden" name="ad_id" value="{{ ad.ad_id }}">
+										<input type="submit" name="submit_action" value="{{ lang('MARKETPLACE_APPROVE') }}" class="button-small">
+										{{ S_FORM_TOKEN }}
+									</form>
+								{% endif %}
+
+								{% if ad.ad_status == 1 %}
+									<form method="post" action="{{ U_ACTION }}" class="mp-action-form">
+										<input type="hidden" name="action" value="mark_sold">
+										<input type="hidden" name="ad_id" value="{{ ad.ad_id }}">
+										<input type="submit" name="submit_action" value="{{ lang('MARKETPLACE_MARK_SOLD') }}" class="button-small">
+										{{ S_FORM_TOKEN }}
+									</form>
+									<form method="post" action="{{ U_ACTION }}" class="mp-action-form">
+										<input type="hidden" name="action" value="bump">
+										<input type="hidden" name="ad_id" value="{{ ad.ad_id }}">
+										<input type="submit" name="submit_action" value="{{ lang('MARKETPLACE_BUMP_AD') }}" class="button-small">
+										{{ S_FORM_TOKEN }}
+									</form>
+								{% endif %}
+							</div>
+						</div>
+
+						<div class="mp-action-group">
+							<span class="mp-action-group-title">{{ lang('MARKETPLACE_STOCK') }}</span>
+							<div class="mp-action-row">
+								<form method="post" action="{{ U_ACTION }}" class="mp-action-form">
+									<input type="hidden" name="action" value="stock_decrease">
+									<input type="hidden" name="ad_id" value="{{ ad.ad_id }}">
+									<input type="submit" name="submit_action" value="{{ lang('MARKETPLACE_STOCK_DECREASE') }}" class="button-small">
+									{{ S_FORM_TOKEN }}
+								</form>
+								<form method="post" action="{{ U_ACTION }}" class="mp-action-form">
+									<input type="hidden" name="action" value="stock_increase">
+									<input type="hidden" name="ad_id" value="{{ ad.ad_id }}">
+									<input type="submit" name="submit_action" value="{{ lang('MARKETPLACE_STOCK_INCREASE') }}" class="button-small">
+									{{ S_FORM_TOKEN }}
+								</form>
+								<form method="post" action="{{ U_ACTION }}" class="mp-action-form">
+									<input type="hidden" name="action" value="stock_out">
+									<input type="hidden" name="ad_id" value="{{ ad.ad_id }}">
+									<input type="submit" name="submit_action" value="{{ lang('MARKETPLACE_STOCK_OUT_ACTION') }}" class="button-small">
+									{{ S_FORM_TOKEN }}
+								</form>
+							</div>
+						</div>
+
+						<div class="mp-action-group">
+							<span class="mp-action-group-title">{{ lang('MARKETPLACE_ACP_FEATURE_ACTIONS') }}</span>
+							<div class="mp-action-row">
+								<form method="post" action="{{ U_ACTION }}" class="mp-action-form">
+									<input type="hidden" name="action" value="{{ ad.S_IS_FEATURED ? 'unfeature' : 'feature' }}">
+									<input type="hidden" name="ad_id" value="{{ ad.ad_id }}">
+									{% if not ad.S_IS_FEATURED %}<input type="number" name="featured_days" value="{{ FEATURED_DAYS_DEFAULT }}" min="1" class="inputbox autowidth" size="3" title="{{ lang('MARKETPLACE_FEATURED_DAYS') }}">{% endif %}
+									<input type="submit" name="submit_action" value="{{ ad.S_IS_FEATURED ? lang('MARKETPLACE_UNFEATURE_AD') : lang('MARKETPLACE_FEATURE_AD') }}" class="button-small">
+									{{ S_FORM_TOKEN }}
+								</form>
+								<form method="post" action="{{ U_ACTION }}" class="mp-action-form">
+									<input type="hidden" name="action" value="{{ ad.S_IS_BOOSTED ? 'unboost' : 'boost' }}">
+									<input type="hidden" name="ad_id" value="{{ ad.ad_id }}">
+									{% if not ad.S_IS_BOOSTED %}<input type="number" name="boosted_days" value="{{ BOOSTED_DAYS_DEFAULT }}" min="1" class="inputbox autowidth" size="3" title="{{ lang('MARKETPLACE_BOOSTED_DAYS') }}">{% endif %}
+									<input type="submit" name="submit_action" value="{{ ad.S_IS_BOOSTED ? lang('MARKETPLACE_UNBOOST_AD') : lang('MARKETPLACE_BOOST_AD') }}" class="button-small">
+									{{ S_FORM_TOKEN }}
+								</form>
+							</div>
+						</div>
+
+						<div class="mp-action-group mp-action-danger">
+							<span class="mp-action-group-title">{{ lang('MARKETPLACE_ACP_MODERATION_ACTIONS') }}</span>
+							<div class="mp-action-row">
+								<form method="post" action="{{ U_ACTION }}" class="mp-action-form">
+									<input type="hidden" name="action" value="reject">
+									<input type="hidden" name="ad_id" value="{{ ad.ad_id }}">
+									<input type="text" name="hidden_reason_{{ ad.ad_id }}" value="" placeholder="{{ lang('MARKETPLACE_HIDDEN_REASON') }}" class="inputbox autowidth" size="16">
+									<input type="submit" name="submit_action" value="{{ lang('MARKETPLACE_REJECT') }}" class="button-small">
+									{{ S_FORM_TOKEN }}
+								</form>
+							</div>
+							<div class="mp-action-row">
+								<form method="post" action="{{ U_ACTION }}" class="mp-action-form">
+									<input type="hidden" name="action" value="delete">
+									<input type="hidden" name="ad_id" value="{{ ad.ad_id }}">
+									<input type="submit" name="submit_action" value="{{ lang('MARKETPLACE_DELETE_AD') }}" class="button-small">
+									{{ S_FORM_TOKEN }}
+								</form>
+							</div>
+						</div>
+					</div>
+				</td>
+			</tr>
+		{% else %}
+			<tr><td colspan="9"><div class="mp-acp-empty"><strong>{{ lang('MARKETPLACE_ACP_EMPTY_ADS_TITLE') }}</strong><br><span>{{ lang('MARKETPLACE_ACP_EMPTY_ADS_EXPLAIN') }}</span></div></td></tr>
+		{% endfor %}
+	</tbody>
+</table></div>
+
+{% if pagination|length %}
+	<div class="pagination">
+		{% include 'pagination.html' %}
+	</div>
+{% endif %}
+
+{% include 'acp_marketplace_footer.html' %}

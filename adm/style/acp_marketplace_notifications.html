@@ -1,0 +1,90 @@
+{% include 'acp_marketplace_header.html' %}
+
+
+
+<div class="marketplace-acp-toolbar">
+	<form method="get" action="{{ U_ACTION }}">{{ S_MKT_GET_FIELDS }}
+		<fieldset>
+			<label for="notification_type">{{ lang('MARKETPLACE_NOTIFICATION_TYPE') }}{{ lang('COLON') }}</label>
+			<select name="notification_type" id="notification_type">
+				<option value="">{{ lang('MARKETPLACE_ALL_TYPES') }}</option>
+				{% for type in NOTIFICATION_TYPES %}
+					<option value="{{ type.VALUE }}"{% if S_FILTER_NOTIFICATION_TYPE == type.VALUE %} selected{% endif %}>{{ type.LABEL }}</option>
+				{% endfor %}
+			</select>
+			<label for="notification_read">{{ lang('MARKETPLACE_NOTIFICATION_STATUS') }}{{ lang('COLON') }}</label>
+			<select name="notification_read" id="notification_read">
+				<option value="">{{ lang('MARKETPLACE_ALL') }}</option>
+				<option value="0"{% if S_FILTER_NOTIFICATION_READ == '0' %} selected{% endif %}>{{ lang('MARKETPLACE_UNREAD') }}</option>
+				<option value="1"{% if S_FILTER_NOTIFICATION_READ == '1' %} selected{% endif %}>{{ lang('MARKETPLACE_READ') }}</option>
+			</select>
+			<label for="q">{{ lang('MARKETPLACE_SEARCH') }}{{ lang('COLON') }}</label>
+			<input type="text" name="q" id="q" value="{{ FILTER_Q }}" class="inputbox autowidth" size="24">
+			<input class="button2" type="submit" value="{{ lang('FILTER') }}">
+			<a class="button2" href="{{ U_EXPORT_CSV }}">{{ lang('MARKETPLACE_EXPORT_CSV') }}</a>
+		</fieldset>
+	</form>
+	<form method="post" action="{{ U_ACTION }}" style="margin-top: 8px;">
+		<input type="hidden" name="action" value="delete_old_notifications">
+		<label>{{ lang('MARKETPLACE_DELETE_NOTIFICATIONS_OLDER_THAN') }} <input type="number" name="days" value="90" min="1" style="width: 70px;"> {{ lang('MARKETPLACE_DAYS') }}</label>
+		<input class="button2" type="submit" name="submit_action" value="{{ lang('MARKETPLACE_DELETE_OLD_NOTIFICATIONS') }}">
+		{{ S_FORM_TOKEN }}
+	</form>
+</div>
+
+<div class="mp-promotion-box">
+	<h2>{{ lang('MARKETPLACE_NOTIFICATIONS_LOG') }}</h2>
+	<p>{{ lang('MARKETPLACE_NOTIFICATIONS_LOG_EXPLAIN') }}</p>
+	{% if S_HAS_MARKETPLACE_NOTIFICATIONS %}
+	<div class="mkt-table"><table class="table1 zebra-table">
+		<thead>
+			<tr>
+				<th>{{ lang('MARKETPLACE_CREATED') }}</th>
+				<th>{{ lang('MARKETPLACE_NOTIFICATION_TYPE') }}</th>
+				<th>{{ lang('MARKETPLACE_USER') }}</th>
+				<th>{{ lang('MARKETPLACE_AD') }}</th>
+				<th>{{ lang('MARKETPLACE_NOTIFICATION') }}</th>
+				<th>{{ lang('MARKETPLACE_NOTIFICATION_STATUS') }}</th>
+				<th>{{ lang('ACTIONS') }}</th>
+			</tr>
+		</thead>
+		<tbody>
+		{% for notification in MARKETPLACE_NOTIFICATIONS %}
+			<tr{% if not notification.notification_read %} class="row-highlight"{% endif %}>
+				<td>{{ notification.NOTIFICATION_TIME_DISPLAY }}</td>
+				<td><span class="mp-badge">{{ notification.NOTIFICATION_TYPE_LANG }}</span></td>
+				<td>{{ notification.USERNAME_DISPLAY }}</td>
+				<td>{% if notification.U_AD %}<a href="{{ notification.U_AD }}" target="_blank" rel="noopener">{{ notification.ad_title|default('-') }}</a>{% else %}{{ notification.ad_title|default('-') }}{% endif %}</td>
+				<td><strong>{{ notification.notification_title }}</strong><br><small>{{ notification.notification_message }}</small></td>
+				<td>{% if notification.notification_read %}{{ lang('MARKETPLACE_READ') }}{% else %}<strong>{{ lang('MARKETPLACE_UNREAD') }}</strong>{% endif %}</td>
+				<td>
+					{% if not notification.notification_read %}
+					<form method="post" action="{{ U_ACTION }}" class="mp-action-form">
+						<input type="hidden" name="action" value="mark_notification_read">
+						<input type="hidden" name="notification_id" value="{{ notification.notification_id }}">
+						<input type="submit" name="submit_action" value="{{ lang('MARKETPLACE_MARK_READ') }}" class="button-small">
+						{{ S_FORM_TOKEN }}
+					</form>
+					{% endif %}
+					<form method="post" action="{{ U_ACTION }}" class="mp-action-form">
+						<input type="hidden" name="action" value="delete_notification">
+						<input type="hidden" name="notification_id" value="{{ notification.notification_id }}">
+						<input type="submit" name="submit_action" value="{{ lang('DELETE') }}" class="button-small">
+						{{ S_FORM_TOKEN }}
+					</form>
+				</td>
+			</tr>
+		{% endfor %}
+		</tbody>
+	</table></div>
+	{% else %}
+	<p>{{ lang('MARKETPLACE_NO_NOTIFICATIONS') }}</p>
+	{% endif %}
+	{% if pagination|length %}
+		<div class="pagination">{% include 'pagination.html' %}</div>
+	{% endif %}
+
+</div>
+
+
+{% include 'acp_marketplace_footer.html' %}

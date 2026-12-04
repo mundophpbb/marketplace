@@ -1,0 +1,227 @@
+imports:
+    - { resource: parameters.yml }
+
+services:
+    # Portable, cached schema inspection (replaces MySQL-only SHOW TABLES / SHOW COLUMNS)
+    mundophpbb.marketplace.schema:
+        class: mundophpbb\marketplace\service\schema
+        arguments:
+            - '@dbal.tools'
+            - '@cache.driver'
+            - '@config'
+
+    # Main Marketplace controller
+    mundophpbb.marketplace.controller.main:
+        class: mundophpbb\marketplace\controller\main_controller
+        arguments:
+            - '@config'
+            - '@controller.helper'
+            - '@template'
+            - '@language'
+            - '@user'
+            - '@dbal.conn'
+            - '@request'
+            - '@pagination'
+            - '@auth'
+            - '@cache.driver'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+            - '%tables.marketplace_ads%'
+            - '%tables.marketplace_categories%'
+            - '%tables.marketplace_images%'
+            - '%tables.marketplace_reports%'
+            - '%tables.marketplace_notifications%'
+            - '%tables.marketplace_promotions%'
+            - '%tables.marketplace_promotion_packages%'
+            - '%tables.marketplace_purchases%'
+            - '%tables.marketplace_follows%'
+            - '%tables.marketplace_payment_logs%'
+            - '@mundophpbb.marketplace.schema'
+            - '@mundophpbb.marketplace.image_processor'
+            - '@mundophpbb.marketplace.search_filter'
+            - '@mundophpbb.marketplace.notifier'
+
+    # Image pipeline: strip EXIF, fix orientation, resize, thumbnails (GD)
+    mundophpbb.marketplace.image_processor:
+        class: mundophpbb\marketplace\service\image_processor
+
+    # Listing filters → SQL, shared by the listing and saved-search alerts
+    mundophpbb.marketplace.search_filter:
+        class: mundophpbb\marketplace\service\search_filter
+        arguments:
+            - '@dbal.conn'
+            - '@mundophpbb.marketplace.schema'
+            - '@language'
+            - '@config'
+            - '%tables.marketplace_ads%'
+            - '%tables.marketplace_images%'
+            - '%tables.marketplace_categories%'
+
+    # phpBB native notifications (bell + e-mail per member preference)
+    mundophpbb.marketplace.notifier:
+        class: mundophpbb\marketplace\service\notifier
+        arguments:
+            - '@notification_manager'
+            - '@config'
+
+    mundophpbb.marketplace.notification.type.alert:
+        class: mundophpbb\marketplace\notification\type\alert
+        shared: false
+        parent: notification.type.base
+        calls:
+            - [set_config, ['@config']]
+            - [set_controller_helper, ['@controller.helper']]
+        tags:
+            - { name: notification.type }
+
+    mundophpbb.marketplace.notification.type.trade:
+        class: mundophpbb\marketplace\notification\type\trade
+        shared: false
+        parent: notification.type.base
+        calls:
+            - [set_config, ['@config']]
+            - [set_controller_helper, ['@controller.helper']]
+        tags:
+            - { name: notification.type }
+
+    mundophpbb.marketplace.notification.type.ad:
+        class: mundophpbb\marketplace\notification\type\ad
+        shared: false
+        parent: notification.type.base
+        calls:
+            - [set_config, ['@config']]
+            - [set_controller_helper, ['@controller.helper']]
+        tags:
+            - { name: notification.type }
+
+    # ACP controller
+    mundophpbb.marketplace.controller.acp:
+        class: mundophpbb\marketplace\controller\acp_controller
+        arguments:
+            - '@config'
+            - '@language'
+            - '@controller.helper'
+            - '@log'
+            - '@request'
+            - '@template'
+            - '@user'
+            - '@dbal.conn'
+            - '@pagination'
+            - '%core.root_path%'
+            - '%tables.marketplace_ads%'
+            - '%tables.marketplace_categories%'
+            - '%tables.marketplace_images%'
+            - '%tables.marketplace_reports%'
+            - '%tables.marketplace_notifications%'
+            - '%tables.marketplace_promotions%'
+            - '%tables.marketplace_promotion_packages%'
+            - '%tables.marketplace_purchases%'
+            - '%tables.marketplace_payment_logs%'
+            - '@mundophpbb.marketplace.schema'
+            - '@mundophpbb.marketplace.notifier'
+
+    # UCP controller
+    mundophpbb.marketplace.controller.ucp:
+        class: mundophpbb\marketplace\controller\ucp_controller
+        arguments:
+            - '@config'
+            - '@controller.helper'
+            - '@template'
+            - '@language'
+            - '@user'
+            - '@dbal.conn'
+            - '@request'
+            - '@pagination'
+            - '@auth'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+            - '%tables.marketplace_ads%'
+            - '%tables.marketplace_categories%'
+            - '%tables.marketplace_images%'
+            - '%tables.marketplace_notifications%'
+            - '%tables.marketplace_purchases%'
+            - '%tables.marketplace_follows%'
+            - '%tables.marketplace_promotions%'
+            - '%tables.marketplace_payment_logs%'
+            - '@mundophpbb.marketplace.schema'
+            - '@mundophpbb.marketplace.search_filter'
+            - '@mundophpbb.marketplace.notifier'
+
+    # Event listener
+    # Removes a deleted member from the marketplace (ads, files, personal data)
+    mundophpbb.marketplace.user_cleanup:
+        class: mundophpbb\marketplace\service\user_cleanup
+        arguments:
+            - '@dbal.conn'
+            - '@mundophpbb.marketplace.schema'
+            - '@mundophpbb.marketplace.image_processor'
+            - '%tables.marketplace_ads%'
+            - '%core.root_path%'
+
+    mundophpbb.marketplace.listener:
+        class: mundophpbb\marketplace\event\main_listener
+        arguments:
+            - '@language'
+            - '@controller.helper'
+            - '@template'
+            - '@user'
+            - '@config'
+            - '@dbal.conn'
+            - '@auth'
+            - '%tables.marketplace_notifications%'
+            - '%tables.marketplace_ads%'
+            - '%tables.marketplace_categories%'
+            - '%tables.marketplace_images%'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+            - '@mundophpbb.marketplace.schema'
+            - '@mundophpbb.marketplace.user_cleanup'
+        tags:
+            - { name: event.listener }
+
+    # Marketplace helper / service (for common functions like get categories, status etc)
+    mundophpbb.marketplace.service:
+        class: mundophpbb\marketplace\service\marketplace_service
+        arguments:
+            - '@config'
+            - '@dbal.conn'
+            - '@language'
+            - '%tables.marketplace_ads%'
+            - '%tables.marketplace_categories%'
+            - '%tables.marketplace_images%'
+            - '@cache.driver'
+
+
+    # Cron task: expire active ads whose validity date has passed
+    mundophpbb.marketplace.cron.task.expire_ads:
+        class: mundophpbb\marketplace\cron\task\expire_ads
+        arguments:
+            - '@config'
+            - '@dbal.conn'
+            - '@language'
+            - '%tables.marketplace_ads%'
+            - '%tables.marketplace_notifications%'
+            - '@mundophpbb.marketplace.notifier'
+        calls:
+            - [set_name, [cron.task.mundophpbb.marketplace.expire_ads]]
+        tags:
+            - { name: cron.task }
+
+    mundophpbb.marketplace.cron.task.saved_searches:
+        class: mundophpbb\marketplace\cron\task\saved_searches
+        arguments:
+            - '@config'
+            - '@dbal.conn'
+            - '@language'
+            - '@auth'
+            - '@mundophpbb.marketplace.search_filter'
+            - '@mundophpbb.marketplace.schema'
+            - '%core.root_path%'
+            - '%core.php_ext%'
+            - '%tables.marketplace_ads%'
+            - '%tables.marketplace_notifications%'
+            - '@mundophpbb.marketplace.notifier'
+        calls:
+            - [set_name, [cron.task.mundophpbb.marketplace.saved_searches]]
+        tags:
+            - { name: cron.task }

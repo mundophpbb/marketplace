@@ -1,0 +1,433 @@
+/* ==========================================================================
+   Marketplace / Classificados — ACP
+   Design shared with Advanced Login / Visibility Center (Mundo phpBB).
+   1. Design tokens & shell (hero, navigation, cards, stats, tables, forms)
+   2. Adaptation layer: phpBB ACP markup (fieldset, dl, table1, panel...)
+   3. Marketplace-specific components (badges, action groups, toolbars)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Tokens
+   -------------------------------------------------------------------------- */
+.mkt-admin {
+	--mkt-accent: #105289;
+	--mkt-accent-soft: #e6eff7;
+	--mkt-accent-strong: #0b3d66;
+	--mkt-border: #d5dee6;
+	--mkt-border-soft: #edf1f4;
+	--mkt-surface: #ffffff;
+	--mkt-surface-alt: #f6f8fa;
+	--mkt-text: #2b3640;
+	--mkt-muted: #66727e;
+	--mkt-ok: #1e7b45;
+	--mkt-ok-soft: #e3f4ea;
+	--mkt-warn: #9a5b00;
+	--mkt-warn-soft: #fff3dc;
+	--mkt-error: #b3261e;
+	--mkt-error-soft: #fde8e6;
+	--mkt-info: #1f5f99;
+	--mkt-info-soft: #e3eefa;
+	--mkt-radius: 10px;
+	--mkt-shadow: 0 1px 2px rgba(16, 40, 64, 0.06), 0 2px 8px rgba(16, 40, 64, 0.05);
+	color: var(--mkt-text);
+	width: 100%;
+	min-width: 0;
+	font-size: 0.95em;
+	line-height: 1.5;
+}
+.mkt-admin *, .mkt-admin *::before, .mkt-admin *::after { box-sizing: border-box; }
+.mkt-admin h1, .mkt-admin h2, .mkt-admin h3, .mkt-admin h4 { font-family: inherit; text-transform: none; letter-spacing: normal; border: 0; background: none; padding: 0; }
+
+/* Hero */
+.mkt-hero { display: flex; align-items: center; gap: 16px; padding: 18px 20px; margin: 4px 0 18px; border-radius: var(--mkt-radius); background: linear-gradient(135deg, #0f4c80 0%, #1a6fb0 100%); color: #fff; box-shadow: var(--mkt-shadow); }
+.mkt-hero-icon { flex: 0 0 auto; width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.16); font-size: 26px; }
+.mkt-hero-text { flex: 1 1 auto; min-width: 0; }
+.mkt-admin .mkt-hero h1 { color: #fff !important; font-size: 1.5em; line-height: 1.2; margin: 0 0 2px; font-weight: 700; }
+.mkt-hero p { margin: 0; color: rgba(255, 255, 255, 0.86); font-size: 0.95em; }
+.mkt-version { display: inline-block; vertical-align: middle; font-size: 0.45em; font-weight: 600; padding: 2px 8px; border-radius: 99px; background: rgba(255, 255, 255, 0.2); }
+.mkt-hero-status { flex: 0 0 auto; display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+.mkt-hero .mkt-pill { box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35); }
+.mkt-hero a.mkt-pill { text-decoration: none; }
+
+/* Layout */
+.mkt-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 20px; align-items: start; }
+.mkt-main { min-width: 0; }
+.mkt-page-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 2px 0 12px; }
+.mkt-admin .mkt-page-head h2 { font-size: 1.3em; color: var(--mkt-accent-strong); margin: 0; font-weight: 700; }
+.mkt-admin .mkt-page-head h2 .icon { color: var(--mkt-accent); }
+.mkt-lead { color: var(--mkt-muted); margin: 0 0 14px; max-width: 75ch; }
+.mkt-muted { color: var(--mkt-muted); }
+
+/* Navigation */
+.mkt-nav { position: sticky; top: 12px; background: var(--mkt-surface); border: 1px solid var(--mkt-border); border-radius: var(--mkt-radius); padding: 10px; box-shadow: var(--mkt-shadow); }
+.mkt-nav-group + .mkt-nav-group { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--mkt-border); }
+.mkt-nav-title { display: block; font-size: 0.78em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--mkt-muted); padding: 2px 8px 6px; }
+.mkt-nav ul { list-style: none; margin: 0; padding: 0; }
+.mkt-nav li { margin: 1px 0; }
+.mkt-nav a { display: flex; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 7px; color: var(--mkt-text); text-decoration: none; overflow-wrap: anywhere; transition: background-color 0.15s, color 0.15s; }
+.mkt-nav a .icon { color: var(--mkt-accent); opacity: 0.8; }
+.mkt-nav a:hover, .mkt-nav a:focus { background: var(--mkt-accent-soft); color: var(--mkt-accent-strong); text-decoration: none; }
+.mkt-nav a:focus-visible { outline: 2px solid var(--mkt-accent); outline-offset: 1px; }
+.mkt-nav a.mkt-current { background: var(--mkt-accent); color: #fff; font-weight: 700; }
+.mkt-nav a.mkt-current .icon { color: #fff; opacity: 1; }
+.mkt-nav-count { margin-left: auto; min-width: 22px; padding: 0 7px; border-radius: 99px; background: var(--mkt-warn-soft); color: var(--mkt-warn); font-size: 0.8em; font-weight: 700; text-align: center; line-height: 1.7; }
+.mkt-nav a.mkt-current .mkt-nav-count { background: rgba(255, 255, 255, 0.22); color: #fff; }
+
+/* Cards */
+.mkt-card { background: var(--mkt-surface); border: 1px solid var(--mkt-border); border-radius: var(--mkt-radius); padding: 16px 18px; margin: 0 0 16px; box-shadow: var(--mkt-shadow); min-width: 0; }
+.mkt-admin .mkt-card-title { font-size: 1.05em; font-weight: 700; color: var(--mkt-accent-strong); margin: 0 0 12px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.mkt-card-title .icon { color: var(--mkt-accent); }
+.mkt-card-title .mkt-pill, .mkt-card-title .mkt-card-link { margin-left: auto; font-size: 0.8em; }
+.mkt-card > p:last-child { margin-bottom: 0; }
+.mkt-highlight { border-color: #9ec2e3; background: #f5f9fd; }
+.mkt-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; align-items: start; margin: 0 0 16px; }
+.mkt-columns > .mkt-card, .mkt-columns > .panel, .mkt-columns > fieldset { margin-bottom: 0 !important; }
+
+/* Stats */
+.mkt-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 0 0 16px; }
+.mkt-stat { position: relative; display: block; background: var(--mkt-surface); border: 1px solid var(--mkt-border); border-radius: var(--mkt-radius); padding: 14px 16px; box-shadow: var(--mkt-shadow); overflow-wrap: anywhere; color: inherit; text-decoration: none; transition: border-color 0.15s, box-shadow 0.15s; }
+a.mkt-stat:hover, a.mkt-stat:focus { border-color: #9ec2e3; box-shadow: 0 2px 10px rgba(16, 82, 137, 0.12); text-decoration: none; }
+.mkt-stat > .icon { position: absolute; top: 14px; right: 14px; color: var(--mkt-accent); opacity: 0.35; font-size: 20px; }
+.mkt-stat strong { display: block; font-size: 1.45em; line-height: 1.15; color: var(--mkt-accent-strong); font-weight: 700; }
+.mkt-stat strong small { font-size: 0.55em; color: var(--mkt-muted); font-weight: 600; }
+.mkt-stat span { display: block; margin-top: 4px; font-size: 0.88em; color: var(--mkt-muted); }
+.mkt-stat-ok { border-left: 4px solid var(--mkt-ok); }
+.mkt-stat-ok strong { color: var(--mkt-ok); }
+.mkt-stat-warn { border-left: 4px solid #e0a030; }
+.mkt-stat-warn strong { color: var(--mkt-warn); }
+.mkt-stat-error { border-left: 4px solid var(--mkt-error); }
+.mkt-stat-error strong { color: var(--mkt-error); }
+.mkt-stats-compact { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+.mkt-stats-compact .mkt-stat { box-shadow: none; background: var(--mkt-surface-alt); padding: 10px 12px; }
+.mkt-stats-compact .mkt-stat strong { font-size: 1.2em; }
+
+/* Pills, tags & badges */
+.mkt-pill { display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px; border-radius: 99px; font-size: 0.85em; font-weight: 700; white-space: nowrap; }
+.mkt-pill-on { background: var(--mkt-ok-soft); color: var(--mkt-ok); }
+.mkt-pill-off { background: #eceff2; color: var(--mkt-muted); }
+.mkt-pill-warn { background: var(--mkt-warn-soft); color: var(--mkt-warn); }
+.mkt-badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 0.85em; font-weight: 600; line-height: 1.5; background: #eceff2; color: #44505c; white-space: nowrap; }
+.mkt-badge-ok { background: var(--mkt-ok-soft); color: var(--mkt-ok); }
+.mkt-badge-warn { background: var(--mkt-warn-soft); color: var(--mkt-warn); }
+.mkt-badge-error { background: var(--mkt-error-soft); color: var(--mkt-error); }
+.mkt-badge-info { background: var(--mkt-info-soft); color: var(--mkt-info); }
+
+/* Alerts */
+.mkt-alert { display: flex; gap: 10px; align-items: flex-start; padding: 11px 14px; border-radius: 8px; margin: 0 0 14px; border: 1px solid transparent; }
+.mkt-alert p { margin: 0; }
+.mkt-alert > .icon { margin-top: 2px; }
+.mkt-alert-info { background: var(--mkt-info-soft); border-color: #bcd4ee; color: #17466f; }
+.mkt-alert-ok { background: var(--mkt-ok-soft); border-color: #b7dfc6; color: #175f36; }
+.mkt-alert-warn { background: var(--mkt-warn-soft); border-color: #f0d199; color: #6d4200; }
+.mkt-alert-error { background: var(--mkt-error-soft); border-color: #f3b9b4; color: #8c1d17; }
+
+/* Switch (Yes / No segmented control) */
+.mkt-switch { flex: 0 0 auto; display: inline-flex; border: 1px solid var(--mkt-border); border-radius: 8px; background: var(--mkt-surface-alt); padding: 3px; gap: 2px; }
+.mkt-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+.mkt-admin .mkt-switch label { display: inline-block; min-width: 56px; text-align: center; padding: 5px 12px; border-radius: 6px; cursor: pointer; color: var(--mkt-muted); font-weight: 600; user-select: none; transition: background-color 0.15s, color 0.15s; }
+.mkt-switch label:hover { color: var(--mkt-text); }
+.mkt-switch input[value="1"]:checked + label { background: var(--mkt-ok); color: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15); }
+.mkt-switch input[value="0"]:checked + label { background: #fff; color: var(--mkt-text); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15); }
+.mkt-switch input:focus-visible + label { outline: 2px solid var(--mkt-accent); outline-offset: 1px; }
+
+/* Lists */
+.mkt-list { list-style: none; margin: 0; padding: 0; }
+.mkt-list > li { padding: 9px 0; border-bottom: 1px solid var(--mkt-border-soft); }
+.mkt-list > li:first-child { padding-top: 0; }
+.mkt-list > li:last-child { border-bottom: 0; padding-bottom: 0; }
+.mkt-list-title { font-weight: 700; color: var(--mkt-accent-strong); }
+.mkt-list-meta { display: block; margin-top: 2px; color: var(--mkt-muted); font-size: 0.9em; line-height: 1.4; }
+
+/* Facts */
+.mkt-admin dl.mkt-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; margin: 0; padding: 0; border: 0; }
+.mkt-facts > div { background: var(--mkt-surface-alt); border-radius: 8px; padding: 9px 12px; }
+.mkt-admin .mkt-facts dt { font-size: 0.85em; color: var(--mkt-muted); float: none; width: auto; font-weight: normal; }
+.mkt-admin .mkt-facts dd { margin: 2px 0 0; font-weight: 700; float: none; font-size: 1.1em; color: var(--mkt-accent-strong); }
+.mkt-card-link { font-weight: 600; text-decoration: none; }
+.mkt-card-link:hover { text-decoration: underline; }
+
+/* Empty states */
+.mkt-empty-state { text-align: center; padding: 26px 20px; margin: 0; border: 2px dashed var(--mkt-border); border-radius: var(--mkt-radius); color: var(--mkt-muted); }
+.mkt-empty-state > .icon { font-size: 30px; color: #b2c3d3; }
+.mkt-empty-state p { margin: 8px 0 0; }
+
+.mkt-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 14px; }
+.mkt-card .mkt-actions:last-child { margin-bottom: 0; }
+
+/* --------------------------------------------------------------------------
+   2. Adaptation layer — standard phpBB ACP markup inside .mkt-admin
+   -------------------------------------------------------------------------- */
+
+/* Panels & fieldsets become cards */
+.mkt-admin .panel, .mkt-admin fieldset { background: var(--mkt-surface); border: 1px solid var(--mkt-border); border-radius: var(--mkt-radius); padding: 16px 18px; margin: 0 0 16px; box-shadow: var(--mkt-shadow); min-width: 0; color: var(--mkt-text); }
+.mkt-admin .panel .inner { padding: 0; margin: 0; }
+.mkt-admin .panel .panel, .mkt-admin fieldset fieldset, .mkt-admin .panel fieldset { box-shadow: none; border-color: var(--mkt-border-soft); background: var(--mkt-surface-alt); }
+.mkt-admin legend { float: left; width: 100%; padding: 0; margin: 0 0 10px; font-size: 1.05em; font-weight: 700; color: var(--mkt-accent-strong); background: none; border: 0; }
+.mkt-admin legend + * { clear: both; }
+.mkt-admin .panel h2, .mkt-admin .panel h3, .mkt-admin fieldset h2, .mkt-admin fieldset h3, .mkt-admin .mkt-main > h2, .mkt-admin .mkt-main > h3, .mkt-admin form > h2, .mkt-admin form > h3 { font-size: 1.05em; font-weight: 700; color: var(--mkt-accent-strong); margin: 0 0 12px; }
+.mkt-admin .panel h2 + p, .mkt-admin fieldset > p, .mkt-admin .mkt-main > p { color: var(--mkt-muted); }
+.mkt-admin .panel > .inner > *:last-child, .mkt-admin fieldset > *:last-child { margin-bottom: 0; }
+
+/* Setting rows (dl/dt/dd) */
+.mkt-admin fieldset dl, .mkt-admin .panel dl:not(.mkt-facts) { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; margin: 0; border: 0; border-top: 1px solid var(--mkt-border-soft); }
+.mkt-admin fieldset legend + dl, .mkt-admin fieldset dl:first-child, .mkt-admin fieldset > p + dl { border-top: 0; padding-top: 2px; }
+.mkt-admin fieldset dt, .mkt-admin .panel dl dt { float: none; width: auto; flex: 1 1 50%; min-width: 0; padding: 0; border: 0; text-align: left; }
+.mkt-admin fieldset dd, .mkt-admin .panel dl dd { float: none; margin: 0; flex: 0 1 48%; min-width: 0; padding: 0; border: 0; overflow-wrap: anywhere; }
+.mkt-admin fieldset dd:has(> .mkt-switch:only-child) { flex: 0 0 auto; }
+.mkt-admin fieldset dt label, .mkt-admin .panel dt label { display: block; font-weight: 700; font-size: 1em; color: var(--mkt-text); }
+.mkt-admin fieldset dt span, .mkt-admin .panel dt span, .mkt-admin dt .explain { display: block; color: var(--mkt-muted); font-size: 0.9em; font-weight: normal; margin-top: 2px; }
+.mkt-admin fieldset dt br { display: none; }
+.mkt-admin dd > label { display: inline-flex; align-items: center; gap: 5px; margin: 2px 10px 2px 0; font-weight: normal; }
+.mkt-admin dd > span, .mkt-admin dd small { color: var(--mkt-muted); }
+
+/* Submit bars */
+.mkt-admin fieldset.submit-buttons, .mkt-admin fieldset.quick, .mkt-admin p.submit-buttons, .mkt-admin .submit-buttons { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 8px; padding: 12px 16px; margin: 0 0 16px; text-align: left; }
+.mkt-admin fieldset.submit-buttons > legend, .mkt-admin fieldset.quick > legend { display: none; }
+.mkt-admin form > fieldset.submit-buttons:last-of-type { position: sticky; bottom: 0; z-index: 2; background: rgba(255, 255, 255, 0.94); box-shadow: 0 -2px 10px rgba(16, 40, 64, 0.08); }
+
+/* Inputs */
+.mkt-admin input[type="text"], .mkt-admin input[type="number"], .mkt-admin input[type="date"], .mkt-admin input[type="email"], .mkt-admin input[type="url"], .mkt-admin input[type="password"], .mkt-admin input[type="search"], .mkt-admin select, .mkt-admin textarea { max-width: 100%; border: 1px solid #b9c6d2; border-radius: 7px; padding: 6px 9px; background: #fff; font-size: 1em; color: var(--mkt-text); min-height: 34px; box-shadow: none; }
+.mkt-admin input:focus, .mkt-admin select:focus, .mkt-admin textarea:focus { outline: none; border-color: var(--mkt-accent); box-shadow: 0 0 0 3px rgba(16, 82, 137, 0.18); }
+.mkt-admin fieldset dd textarea, .mkt-admin fieldset dd input[type="text"]:not(.autowidth) { width: 100%; }
+.mkt-admin textarea { resize: vertical; min-width: min(100%, 320px); }
+.mkt-admin input[type="number"] { width: 96px; }
+.mkt-admin input.radio, .mkt-admin input.checkbox, .mkt-admin input[type="checkbox"], .mkt-admin input[type="radio"] { width: auto; min-height: 0; margin: 0; accent-color: var(--mkt-accent); }
+
+/* Buttons */
+.mkt-admin .button1, .mkt-admin .button2, .mkt-admin a.button1:link, .mkt-admin a.button2:link, .mkt-admin a.button, .mkt-admin input.button1, .mkt-admin input.button2 { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 34px; padding: 6px 14px; margin: 0; border-radius: 7px; font-size: 0.95em; font-weight: 700; line-height: 1.2; cursor: pointer; text-decoration: none; white-space: normal; background-image: none; transition: background-color 0.15s, border-color 0.15s, box-shadow 0.15s; }
+.mkt-admin .button1, .mkt-admin a.button1:link, .mkt-admin a.button1:visited { background: var(--mkt-accent); border: 1px solid var(--mkt-accent); color: #fff; }
+.mkt-admin .button1:hover, .mkt-admin .button1:focus { background: var(--mkt-accent-strong); border-color: var(--mkt-accent-strong); color: #fff; text-decoration: none; }
+.mkt-admin .button2, .mkt-admin a.button2:link, .mkt-admin a.button2:visited, .mkt-admin a.button, .mkt-admin a.button:visited { background: #fff; border: 1px solid #b9c6d2; color: var(--mkt-accent-strong); }
+.mkt-admin .button2:hover, .mkt-admin .button2:focus, .mkt-admin a.button:hover { background: var(--mkt-accent-soft); border-color: var(--mkt-accent); color: var(--mkt-accent-strong); text-decoration: none; }
+.mkt-admin .button1:focus-visible, .mkt-admin .button2:focus-visible { outline: 2px solid var(--mkt-accent); outline-offset: 2px; }
+.mkt-admin .button-small, .mkt-admin input.button-small { min-height: 28px; padding: 3px 10px; font-size: 0.88em; }
+.mkt-admin .mkt-btn-danger, .mkt-admin .mp-action-danger .button2, .mkt-admin .mp-action-danger input[type="submit"] { color: var(--mkt-error); border-color: #e9b3ae; }
+.mkt-admin .mkt-btn-danger:hover, .mkt-admin .mp-action-danger .button2:hover, .mkt-admin .mp-action-danger input[type="submit"]:hover { background: var(--mkt-error); border-color: var(--mkt-error); color: #fff; }
+
+/* Tables */
+.mkt-table { overflow-x: auto; max-width: 100%; margin: 0 0 14px; border: 1px solid var(--mkt-border); border-radius: var(--mkt-radius); background: #fff; }
+.mkt-card .mkt-table:last-child, .mkt-admin .panel .mkt-table:last-child, .mkt-admin fieldset .mkt-table:last-child { margin-bottom: 0; }
+.mkt-admin table.table1 { width: 100%; margin: 0; border: 0; border-collapse: collapse; background: transparent; }
+.mkt-admin table.table1 thead th, .mkt-admin table.table1 > tr > th, .mkt-admin table.table1 tbody th { position: sticky; top: 0; z-index: 1; background: #eef3f7; color: #3c4954; font-size: 0.85em; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; text-align: left; padding: 9px 12px; border: 0; border-bottom: 1px solid var(--mkt-border); white-space: nowrap; }
+.mkt-admin table.table1 td { padding: 9px 12px; border: 0; border-bottom: 1px solid var(--mkt-border-soft); background: transparent; vertical-align: middle; overflow-wrap: anywhere; color: var(--mkt-text); }
+.mkt-admin table.table1 tbody tr:last-child td { border-bottom: 0; }
+.mkt-admin table.table1 tbody tr:nth-child(even) td, .mkt-admin table.zebra-table tbody tr:nth-child(even) td { background: #fafbfc; }
+.mkt-admin table.table1 tbody tr:hover td { background: #f1f6fb; }
+.mkt-admin table.table1 tr.row-highlight td { background: #fffbea; }
+.mkt-admin table.table1 td.amount, .mkt-admin table.table1 th.amount, .mkt-admin .mkt-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.mkt-admin table.table1 td.center, .mkt-admin table.table1 th.center { text-align: center; }
+.mkt-admin table.table1 td.actions, .mkt-admin table.table1 td:last-child form { white-space: normal; }
+.mkt-admin table.table1 td > form { margin: 2px 0; }
+
+/* Pagination */
+.mkt-admin .pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; margin: 8px 0 14px; float: none; text-align: right; color: var(--mkt-muted); }
+.mkt-admin .pagination ul { display: inline-flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.mkt-admin .pagination li a, .mkt-admin .pagination li span { display: inline-block; min-width: 30px; padding: 4px 9px; border: 1px solid var(--mkt-border); border-radius: 6px; background: #fff; color: var(--mkt-accent-strong); text-align: center; text-decoration: none; }
+.mkt-admin .pagination li a:hover { background: var(--mkt-accent-soft); border-color: var(--mkt-accent); }
+.mkt-admin .pagination li.active span { background: var(--mkt-accent); border-color: var(--mkt-accent); color: #fff; font-weight: 700; }
+
+/* phpBB message boxes */
+.mkt-admin .errorbox, .mkt-admin .successbox, .mkt-admin .warningbox { display: block; padding: 11px 14px; border-radius: 8px; margin: 0 0 14px; border: 1px solid transparent; background-image: none; text-align: left; }
+.mkt-admin .errorbox { background: var(--mkt-error-soft); border-color: #f3b9b4; color: #8c1d17; }
+.mkt-admin .successbox { background: var(--mkt-ok-soft); border-color: #b7dfc6; color: #175f36; }
+.mkt-admin .warningbox { background: var(--mkt-warn-soft); border-color: #f0d199; color: #6d4200; }
+.mkt-admin .errorbox h3, .mkt-admin .successbox h3, .mkt-admin .warningbox h3 { margin: 0 0 4px; font-size: 1em; color: inherit; }
+.mkt-admin .errorbox p, .mkt-admin .successbox p, .mkt-admin .warningbox p { margin: 0; }
+
+/* --------------------------------------------------------------------------
+   3. Marketplace components
+   -------------------------------------------------------------------------- */
+
+/* Toolbars & filters */
+.mkt-admin .marketplace-acp-toolbar, .mkt-admin .mp-acp-category-toolbar, .mkt-admin .mp-acp-financial-filters { display: block; padding: 14px 16px; margin: 0 0 16px; background: var(--mkt-surface); border: 1px solid var(--mkt-border); border-radius: var(--mkt-radius); box-shadow: var(--mkt-shadow); }
+.mkt-admin .mp-acp-category-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.mkt-admin .mp-acp-category-toolbar span { color: var(--mkt-muted); }
+.mkt-admin .marketplace-acp-toolbar fieldset, .mkt-admin .mp-acp-financial-filters fieldset { margin: 0; padding: 0; border: 0; box-shadow: none; background: transparent; }
+.mkt-admin .marketplace-acp-toolbar fieldset, .mkt-admin .marketplace-acp-toolbar form, .mkt-admin .marketplace-acp-filter { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+.mkt-admin .marketplace-acp-toolbar label, .mkt-admin .marketplace-acp-filter label { display: inline-flex; flex-direction: column; gap: 4px; font-weight: 700; color: var(--mkt-text); }
+.mkt-admin .marketplace-acp-toolbar label > input, .mkt-admin .marketplace-acp-toolbar label > select { font-weight: normal; }
+.mkt-admin .marketplace-acp-summary { flex-basis: 100%; margin: 4px 0 0; color: var(--mkt-muted); }
+.mkt-admin .marketplace-inline-form, .mkt-admin .mp-acp-inline-form, .mkt-admin .acp-action-form { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 2px 0; }
+.mkt-admin .mp-acp-financial-filters fieldset dl { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 0; margin: 0 10px 10px 0; border: 0; }
+.mkt-admin .mp-acp-financial-filters fieldset dl dt, .mkt-admin .mp-acp-financial-filters fieldset dl dd { flex: none; }
+.mkt-admin .mp-acp-financial-actions, .mkt-admin .mp-acp-dashboard-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 4px; }
+
+/* Legacy stat cards (financial / security pages) */
+.mkt-admin .mp-acp-dashboard-grid, .mkt-admin .mp-acp-financial-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 0 0 16px; }
+.mkt-admin .mp-acp-stat-card, .mkt-admin .mp-acp-financial-card { display: block; position: relative; background: var(--mkt-surface); border: 1px solid var(--mkt-border); border-radius: var(--mkt-radius); padding: 14px 16px; box-shadow: var(--mkt-shadow); color: inherit; text-decoration: none; }
+.mkt-admin .mp-acp-stat-card strong, .mkt-admin .mp-acp-financial-card strong { display: block; font-size: 1.45em; line-height: 1.15; color: var(--mkt-accent-strong); font-weight: 700; }
+.mkt-admin .mp-acp-stat-card span, .mkt-admin .mp-acp-financial-card span { display: block; margin-top: 4px; font-size: 0.88em; color: var(--mkt-muted); text-transform: none; font-weight: normal; }
+.mkt-admin .mp-acp-stat-card.success, .mkt-admin .mp-acp-financial-card.success { border-left: 4px solid var(--mkt-ok); }
+.mkt-admin .mp-acp-stat-card.success strong, .mkt-admin .mp-acp-financial-card.success strong { color: var(--mkt-ok); }
+.mkt-admin .mp-acp-stat-card.warning, .mkt-admin .mp-acp-financial-card.warning { border-left: 4px solid #e0a030; }
+.mkt-admin .mp-acp-stat-card.warning strong, .mkt-admin .mp-acp-financial-card.warning strong { color: var(--mkt-warn); }
+.mkt-admin .mp-acp-stat-card.danger, .mkt-admin .mp-acp-financial-card.danger { border-left: 4px solid var(--mkt-error); }
+.mkt-admin .mp-acp-stat-card.danger strong, .mkt-admin .mp-acp-financial-card.danger strong { color: var(--mkt-error); }
+
+/* Two-column helpers */
+.mkt-admin .mp-acp-dashboard-columns, .mkt-admin .mp-acp-financial-columns, .mkt-admin .mp-acp-two-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin: 0 0 16px; align-items: start; }
+.mkt-admin .mp-acp-dashboard-columns > .panel, .mkt-admin .mp-acp-financial-columns > .panel, .mkt-admin .mp-acp-two-columns > * { margin: 0; }
+
+/* Priority lists & empty states */
+.mkt-admin .mp-acp-priority-list { list-style: none; margin: 0; padding: 0; }
+.mkt-admin .mp-acp-priority-list li { padding: 9px 0; border-bottom: 1px solid var(--mkt-border-soft); }
+.mkt-admin .mp-acp-priority-list li:last-child { border-bottom: 0; }
+.mkt-admin .mp-acp-item-title { font-weight: 700; color: var(--mkt-accent-strong); }
+.mkt-admin .mp-acp-item-meta { display: block; margin-top: 2px; color: var(--mkt-muted); font-size: 0.9em; line-height: 1.4; }
+.mkt-admin .mp-acp-empty, .mkt-admin .mp-acp-financial-empty { text-align: center; padding: 22px 16px; border: 2px dashed var(--mkt-border); border-radius: var(--mkt-radius); color: var(--mkt-muted); background: transparent; font-style: italic; }
+
+/* Ads table */
+.mkt-admin .marketplace-acp-ads-table td { vertical-align: top; }
+.mkt-admin .marketplace-acp-ads-table .mp-col-id { width: 52px; text-align: center; }
+.mkt-admin .marketplace-acp-ads-table .mp-col-status, .mkt-admin .marketplace-acp-ads-table .mp-col-reports, .mkt-admin .marketplace-acp-ads-table .mp-col-views { width: 90px; text-align: center; }
+.mkt-admin .marketplace-acp-ads-table .mp-col-expires { width: 120px; }
+.mkt-admin .marketplace-acp-ads-table .mp-col-actions { min-width: 280px; }
+.mkt-admin .mp-ad-title-main, .mkt-admin .mp-ad-link { font-weight: 700; font-size: 1.02em; color: var(--mkt-accent-strong); }
+.mkt-admin .mp-ad-title-meta, .mkt-admin .mp-ad-date-meta, .mkt-admin .mp-ad-hidden-reason { display: block; margin-top: 3px; color: var(--mkt-muted); font-size: 0.88em; line-height: 1.4; }
+.mkt-admin .mp-ad-price { display: inline-block; margin-top: 6px; padding: 2px 8px; border-radius: 6px; background: var(--mkt-ok-soft); color: var(--mkt-ok); font-weight: 700; }
+
+/* Badges */
+.mkt-admin .mp-badge, .mkt-admin .mp-acp-status, .mkt-admin .mp-acp-muted-badge { display: inline-block; padding: 2px 8px; border: 0; border-radius: 6px; font-size: 0.85em; font-weight: 600; line-height: 1.5; white-space: nowrap; background: #eceff2; color: #44505c; }
+.mkt-admin .mp-badge-status-0 { background: var(--mkt-warn-soft); color: var(--mkt-warn); }
+.mkt-admin .mp-badge-status-1 { background: var(--mkt-ok-soft); color: var(--mkt-ok); }
+.mkt-admin .mp-badge-status-2 { background: var(--mkt-info-soft); color: var(--mkt-info); }
+.mkt-admin .mp-badge-status-3 { background: #eceff2; color: #44505c; }
+.mkt-admin .mp-badge-status-4, .mkt-admin .mp-badge-reports { background: var(--mkt-error-soft); color: var(--mkt-error); }
+.mkt-admin .mp-badge-featured { background: #fff2bd; color: #7a5600; }
+.mkt-admin .mp-badge-boosted { background: #e0f2fe; color: #075985; }
+.mkt-admin .mp-acp-status.enabled { background: var(--mkt-ok-soft); color: var(--mkt-ok); }
+.mkt-admin .mp-acp-status.disabled { background: #eceff2; color: var(--mkt-muted); }
+.mkt-admin .mp-acp-rule-pills { display: flex; flex-wrap: wrap; gap: 4px; }
+.mkt-admin .mp-acp-category-counts { color: var(--mkt-muted); font-size: 0.9em; }
+.mkt-admin .mp-acp-category-disabled td { opacity: 0.65; }
+.mkt-admin .mp-acp-category-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.mkt-admin .mp-report-muted { color: var(--mkt-muted); }
+
+/* Promotion box */
+.mkt-admin .mp-promotion-box { margin: 0 0 16px; padding: 14px 16px; border: 1px solid #9ec2e3; background: #f5f9fd; border-radius: var(--mkt-radius); }
+.mkt-admin .mp-promotion-box h2 { margin-top: 0; }
+
+/* Action groups (ads table) */
+.mkt-admin .mp-acp-actions-wrap { display: grid; gap: 6px; }
+.mkt-admin .mp-action-group { padding: 8px; border: 1px solid var(--mkt-border); background: var(--mkt-surface-alt); border-radius: 8px; }
+.mkt-admin .mp-action-group-title { display: block; margin-bottom: 6px; color: var(--mkt-muted); font-size: 0.78em; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+.mkt-admin .mp-action-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.mkt-admin .mp-action-row + .mp-action-row { margin-top: 6px; }
+.mkt-admin .mp-action-row form, .mkt-admin .mp-action-form { display: inline-flex; align-items: center; gap: 4px; margin: 0; }
+.mkt-admin .mp-action-form input[type="number"] { width: 64px; min-height: 28px; padding: 3px 6px; }
+.mkt-admin .mp-action-form input[type="text"] { max-width: 150px; min-height: 28px; padding: 3px 6px; }
+.mkt-admin .mp-action-danger { background: #fffafa; border-color: #e9b3ae; border-style: dashed; }
+.mkt-admin .mp-action-hint { display: block; margin-top: 4px; color: var(--mkt-muted); font-size: 0.82em; line-height: 1.3; }
+
+/* Copy helpers (payments) */
+.mkt-admin .marketplace-copy-value { font-family: Consolas, Menlo, monospace; font-size: 0.9em; overflow-wrap: anywhere; }
+.mkt-admin .marketplace-copy-button { margin-left: 6px; }
+
+/* --------------------------------------------------------------------------
+   Responsive & motion
+   -------------------------------------------------------------------------- */
+@media (max-width: 980px) {
+	.mkt-layout { grid-template-columns: minmax(0, 1fr); }
+	.mkt-nav { position: static; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+	.mkt-nav-group + .mkt-nav-group { margin-top: 0; padding-top: 0; border-top: 0; }
+	.mkt-admin .marketplace-acp-ads-table .mp-col-category, .mkt-admin .marketplace-acp-ads-table .mp-col-expires, .mkt-admin .marketplace-acp-ads-table .mp-col-views { display: none; }
+}
+@media (max-width: 650px) {
+	.mkt-hero { flex-wrap: wrap; padding: 14px; }
+	.mkt-hero-icon { width: 42px; height: 42px; font-size: 20px; }
+	.mkt-admin fieldset dl, .mkt-admin .panel dl:not(.mkt-facts) { flex-direction: column; align-items: flex-start; }
+	.mkt-admin fieldset dd, .mkt-admin .panel dl dd { flex-basis: auto; width: 100%; }
+	.mkt-columns, .mkt-admin .mp-acp-dashboard-columns, .mkt-admin .mp-acp-financial-columns, .mkt-admin .mp-acp-two-columns { grid-template-columns: minmax(0, 1fr); }
+	.mkt-card, .mkt-admin .panel, .mkt-admin fieldset { padding: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+	.mkt-admin * { transition: none !important; }
+}
+.mkt-admin legend .icon { color: var(--mkt-accent); }
+
+/* Table & action refinements */
+.mkt-admin table.table1 td { overflow-wrap: break-word; word-break: normal; }
+.mkt-admin .marketplace-acp-ads-table td:nth-child(2) { min-width: 220px; }
+.mkt-admin .marketplace-acp-ads-table .mp-col-id, .mkt-admin .mp-ad-price, .mkt-admin .mp-badge { white-space: nowrap; }
+.mkt-admin .marketplace-acp-ads-table .mp-col-actions { width: 340px; min-width: 300px; }
+.mkt-admin .mp-ad-price + .mp-ad-price { margin-left: 4px; }
+.mkt-admin input[type="submit"]:not(.button1):not(.button2), .mkt-admin button[type="submit"]:not(.button1):not(.button2), .mkt-admin a.button-small { display: inline-flex; align-items: center; justify-content: center; min-height: 28px; padding: 3px 10px; margin: 0; border: 1px solid #b9c6d2; border-radius: 7px; background: #fff; background-image: none; color: var(--mkt-accent-strong); font-size: 0.88em; font-weight: 700; line-height: 1.2; cursor: pointer; text-decoration: none; white-space: nowrap; box-shadow: none; }
+.mkt-admin input[type="submit"]:not(.button1):not(.button2):hover, .mkt-admin a.button-small:hover { background: var(--mkt-accent-soft); border-color: var(--mkt-accent); text-decoration: none; }
+.mkt-admin .mp-action-danger input[type="submit"] { color: var(--mkt-error); border-color: #e9b3ae; }
+.mkt-admin .mp-action-row { min-width: 0; }
+.mkt-admin .mp-action-form input[type="text"], .mkt-admin .mp-action-form input[type="number"] { width: 110px; max-width: 100%; min-height: 28px; padding: 3px 7px; font-size: 0.9em; }
+.mkt-admin .mp-action-form input[type="number"] { width: 64px; }
+.mkt-admin .marketplace-acp-ads-table td:nth-child(2) { min-width: 200px; }
+.mkt-admin .mp-action-row form, .mkt-admin .mp-action-form { flex-wrap: wrap; }
+@media (max-width: 1500px) {
+	.mkt-admin .marketplace-acp-ads-table .mp-col-category, .mkt-admin .marketplace-acp-ads-table .mp-col-expires, .mkt-admin .marketplace-acp-ads-table .mp-col-views { display: none; }
+}
+/* phpBB sets input.autowidth { width: auto !important } — keep compact controls compact. */
+.mkt-admin input[type="number"].autowidth { width: 96px !important; }
+.mkt-admin .mp-action-form input[type="number"].autowidth { width: 64px !important; }
+.mkt-admin .mp-action-form input[type="text"].autowidth { width: 130px !important; }
+.mkt-admin .mp-action-danger input[type="submit"]:not(.button1):not(.button2) { color: var(--mkt-error); border-color: #e9b3ae; }
+.mkt-admin .mp-action-danger input[type="submit"]:not(.button1):not(.button2):hover { background: var(--mkt-error); border-color: var(--mkt-error); color: #fff; }
+.mkt-admin .mp-badge-reserved { background: var(--mkt-warn-soft); color: var(--mkt-warn); }
+
+/* 1.16.0 help center */
+.mkt-help-summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+.mkt-help-settings { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin: 0; }
+.mkt-help-setting { display: flex; align-items: center; gap: 10px; }
+.mkt-help-setting small { color: var(--mkt-muted, #64748b); font-weight: normal; }
+.mkt-help-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.mkt-admin form.mkt-inline { display: inline; margin: 0; }
+.mkt-help-toolbar .button1, .mkt-help-toolbar .button2 { display: inline-flex; align-items: center; gap: 4px; text-decoration: none; }
+.mkt-help-group legend .mkt-help-count { display: inline-block; min-width: 18px; padding: 0 6px; border-radius: 99px; background: rgba(15, 23, 42, 0.07); font-size: 0.85em; text-align: center; }
+.mkt-help-table td { vertical-align: middle; }
+.mkt-help-table small { color: var(--mkt-muted, #64748b); }
+.mkt-help-col-date { width: 150px; white-space: nowrap; }
+.mkt-help-col-actions { width: 330px; white-space: nowrap; text-align: right; }
+.mkt-help-col-actions .button2 { margin: 1px; }
+.mkt-help-col-actions a.button2 { text-decoration: none; display: inline-block; }
+.mkt-icon-btn { padding-left: 6px !important; padding-right: 6px !important; }
+.mkt-icon-btn[disabled] { opacity: 0.35; cursor: default; }
+.mkt-help-off td { opacity: 0.65; }
+.mkt-help-add { margin: 8px 0 0; }
+.mkt-help-empty { margin: 4px 0; color: var(--mkt-muted, #64748b); }
+.mkt-help-bbcodes { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 6px; }
+.mkt-admin textarea.mkt-help-body { width: 100%; max-width: 760px; box-sizing: border-box; font-family: Consolas, Menlo, monospace; font-size: 12px; line-height: 1.5; }
+.mkt-help-vars { margin: 6px 0 12px; padding: 10px 14px; border: 1px dashed var(--mkt-border, #cbd5e1); border-radius: 8px; background: rgba(15, 23, 42, 0.02); }
+.mkt-help-vars p { margin: 2px 0 6px; }
+.mkt-help-vars ul { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 0; padding: 0; list-style: none; }
+.mkt-help-var { padding: 0; border: 0; background: none; cursor: pointer; }
+.mkt-help-var code { padding: 1px 5px; border-radius: 4px; background: rgba(11, 111, 207, 0.08); color: #0b5cad; }
+@media (max-width: 900px) { .mkt-help-col-date { display: none; } .mkt-help-col-actions { width: auto; white-space: normal; } }
+.mkt-help-table td.mkt-help-col-actions { white-space: nowrap !important; }
+.mkt-help-table td.mkt-help-col-actions > form, .mkt-help-table td.mkt-help-col-actions > a { display: inline-block !important; vertical-align: middle; margin: 1px 0; }
+.mkt-help-table td.mkt-help-col-actions .button2 { padding: 2px 8px; }
+.mkt-help-table td.mkt-help-col-actions > a.button2 { display: inline-flex !important; align-items: center; box-sizing: border-box; min-height: 33px; }
+
+/* 1.16.6 - Compact storefront-aligned administrative presentation. */
+.mkt-admin{--mkt-radius:12px;--mkt-shadow:none}
+.mkt-admin .mkt-hero{background:linear-gradient(115deg,#073b69,#105289 60%,#176db0);padding:16px 20px}
+.mkt-admin .mkt-hero h1{font-size:20px}
+.mkt-admin .mkt-hero-icon{width:42px;height:42px;border-radius:10px;font-size:20px}
+.mkt-admin .mkt-page-head h2{font-size:15px}
+.mkt-admin .mkt-card,.mkt-admin .mkt-nav,.mkt-admin .mkt-stat{box-shadow:none;border-radius:12px}
+.mkt-admin .mkt-nav a{padding:7px 9px}
+.mkt-admin :is(a,button,input,select,textarea):focus-visible{outline:2px solid var(--mkt-accent);outline-offset:2px}
+.mkt-admin .mkt-hero a:focus-visible{outline-color:#fff}
+@media(max-width:760px){.mkt-admin .mkt-hero{padding:12px;flex-wrap:wrap;gap:10px}.mkt-admin .mkt-hero h1{font-size:18px}}
+
+/* 1.18.0 - Compact, left-aligned administration forms. */
+.mkt-admin fieldset dl:not(.mkt-facts), .mkt-admin .panel dl:not(.mkt-facts) {
+ display:grid;grid-template-columns:minmax(150px, 36%) minmax(0,1fr);align-items:start;justify-content:start;gap:8px 18px;padding:8px 0;text-align:left;
+}
+.mkt-admin fieldset dl:not(.mkt-facts) > dt,.mkt-admin fieldset dl:not(.mkt-facts) > dd,.mkt-admin .panel dl:not(.mkt-facts) > dt,.mkt-admin .panel dl:not(.mkt-facts) > dd {
+ width:auto;min-width:0;float:none;clear:none;margin:0;padding:0;border:0;text-align:left;justify-self:stretch;
+}
+.mkt-admin fieldset dl:not(.mkt-facts) > dt {padding-top:5px}
+.mkt-admin fieldset dd textarea,.mkt-admin fieldset dd input[type="text"]:not(.autowidth){max-width:680px}
+.mkt-admin .mp-acp-financial-filters fieldset.mkt-financial-filter-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;align-items:end}
+.mkt-admin .mp-acp-financial-filters fieldset.mkt-financial-filter-grid > dl {display:flex;flex-direction:column;align-items:stretch;gap:5px;padding:0;margin:0;border:0;text-align:left;min-width:0}
+.mkt-admin .mp-acp-financial-filters fieldset.mkt-financial-filter-grid > dl > dt,.mkt-admin .mp-acp-financial-filters fieldset.mkt-financial-filter-grid > dl > dd {padding:0;margin:0;width:100%;text-align:left}
+.mkt-admin .mp-acp-financial-filters fieldset.mkt-financial-filter-grid input:not([type="submit"]),.mkt-admin .mp-acp-financial-filters fieldset.mkt-financial-filter-grid select {width:100%;max-width:100%;min-width:0}
+.mkt-admin .mp-acp-financial-filters .mkt-financial-filter-grid .submit-buttons {grid-column:1/-1;padding:0;margin:0;background:none;border:0;box-shadow:none}
+.mkt-admin .mp-acp-financial-actions{margin:12px 0 0}
+@media(max-width:700px){.mkt-admin fieldset dl:not(.mkt-facts),.mkt-admin .panel dl:not(.mkt-facts){grid-template-columns:minmax(0,1fr);gap:5px}.mkt-admin fieldset dl:not(.mkt-facts)>dt{padding-top:0}}

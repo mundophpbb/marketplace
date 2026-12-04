@@ -1,0 +1,407 @@
+{% include 'acp_marketplace_header.html' %}
+
+{% if S_ERROR %}
+	<div class="errorbox">
+		<h3>{{ lang('WARNING') }}</h3>
+		<p>{{ ERROR_MSG }}</p>
+	</div>
+{% endif %}
+
+<form id="marketplace_settings" method="post" action="{{ U_ACTION }}">
+	<fieldset>
+		<legend><i class="icon fa-cog fa-fw" aria-hidden="true"></i> {{ lang('MARKETPLACE_SETTINGS') }}</legend>
+
+		<dl>
+			<dt><label for="marketplace_enabled_1">{{ lang('MARKETPLACE_ENABLE') ~ lang('COLON') }}</label></dt>
+			<dd>
+				<div class="mkt-switch" role="radiogroup"><input type="radio" id="marketplace_enabled_1" name="marketplace_enabled" value="1"{% if MARKETPLACE_ENABLED %} checked="checked"{% endif %}><label for="marketplace_enabled_1">{{ lang('YES') }}</label><input type="radio" id="marketplace_enabled_0" name="marketplace_enabled" value="0"{% if not MARKETPLACE_ENABLED %} checked="checked"{% endif %}><label for="marketplace_enabled_0">{{ lang('NO') }}</label></div>
+			</dd>
+		</dl>
+
+		<dl>
+			<dt><label for="marketplace_require_approval_1">{{ lang('MARKETPLACE_REQUIRE_APPROVAL') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_REQUIRE_APPROVAL_EXPLAIN') }}</span></dt>
+			<dd>
+				<div class="mkt-switch" role="radiogroup"><input type="radio" id="marketplace_require_approval_1" name="marketplace_require_approval" value="1"{% if MARKETPLACE_REQUIRE_APPROVAL %} checked="checked"{% endif %}><label for="marketplace_require_approval_1">{{ lang('YES') }}</label><input type="radio" id="marketplace_require_approval_0" name="marketplace_require_approval" value="0"{% if not MARKETPLACE_REQUIRE_APPROVAL %} checked="checked"{% endif %}><label for="marketplace_require_approval_0">{{ lang('NO') }}</label></div>
+			</dd>
+		</dl>
+
+		<dl>
+			<dt><label for="marketplace_notify_admin_pending_email_1">{{ lang('MARKETPLACE_NOTIFY_ADMIN_PENDING_EMAIL') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_NOTIFY_ADMIN_PENDING_EMAIL_EXPLAIN') }}</span></dt>
+			<dd>
+				<div class="mkt-switch" role="radiogroup"><input type="radio" id="marketplace_notify_admin_pending_email_1" name="marketplace_notify_admin_pending_email" value="1"{% if MARKETPLACE_NOTIFY_ADMIN_PENDING_EMAIL %} checked="checked"{% endif %}><label for="marketplace_notify_admin_pending_email_1">{{ lang('YES') }}</label><input type="radio" id="marketplace_notify_admin_pending_email_0" name="marketplace_notify_admin_pending_email" value="0"{% if not MARKETPLACE_NOTIFY_ADMIN_PENDING_EMAIL %} checked="checked"{% endif %}><label for="marketplace_notify_admin_pending_email_0">{{ lang('NO') }}</label></div>
+			</dd>
+		</dl>
+
+		<dl>
+			<dt><label for="marketplace_max_ads_per_user">{{ lang('MARKETPLACE_MAX_ADS_PER_USER') ~ lang('COLON') }}</label></dt>
+			<dd><input type="number" name="marketplace_max_ads_per_user" id="marketplace_max_ads_per_user" value="{{ MARKETPLACE_MAX_ADS_PER_USER }}" min="1" max="100" class="inputbox autowidth"></dd>
+		</dl>
+
+		<dl>
+			<dt><label for="marketplace_ad_expiration_days">{{ lang('MARKETPLACE_EXPIRATION_DAYS') ~ lang('COLON') }}</label></dt>
+			<dd><input type="number" name="marketplace_ad_expiration_days" id="marketplace_ad_expiration_days" value="{{ MARKETPLACE_AD_EXPIRATION_DAYS }}" min="0" class="inputbox autowidth"> <span>{{ lang('DAYS') }}</span></dd>
+		</dl>
+
+		<dl>
+			<dt><label for="marketplace_max_images">{{ lang('MARKETPLACE_MAX_IMAGES') ~ lang('COLON') }}</label></dt>
+			<dd><input type="number" name="marketplace_max_images" id="marketplace_max_images" value="{{ MARKETPLACE_MAX_IMAGES }}" min="0" max="20" class="inputbox autowidth"></dd>
+		</dl>
+
+		<dl>
+			<dt><label for="marketplace_items_per_page">{{ lang('MARKETPLACE_ITEMS_PER_PAGE') ~ lang('COLON') }}</label></dt>
+			<dd><input type="number" name="marketplace_items_per_page" id="marketplace_items_per_page" value="{{ MARKETPLACE_ITEMS_PER_PAGE }}" min="5" class="inputbox autowidth"></dd>
+		</dl>
+
+		<dl>
+			<dt><label for="marketplace_allow_images_1">{{ lang('MARKETPLACE_ALLOW_IMAGES') ~ lang('COLON') }}</label></dt>
+			<dd>
+				<div class="mkt-switch" role="radiogroup"><input type="radio" id="marketplace_allow_images_1" name="marketplace_allow_images" value="1"{% if MARKETPLACE_ALLOW_IMAGES %} checked{% endif %}><label for="marketplace_allow_images_1">{{ lang('YES') }}</label><input type="radio" id="marketplace_allow_images_0" name="marketplace_allow_images" value="0"{% if not MARKETPLACE_ALLOW_IMAGES %} checked{% endif %}><label for="marketplace_allow_images_0">{{ lang('NO') }}</label></div>
+			</dd>
+		</dl>
+
+		<dl>
+			<dt><label for="marketplace_enable_price_1">{{ lang('MARKETPLACE_ENABLE_PRICE') ~ lang('COLON') }}</label></dt>
+			<dd>
+				<div class="mkt-switch" role="radiogroup"><input type="radio" id="marketplace_enable_price_1" name="marketplace_enable_price" value="1"{% if MARKETPLACE_ENABLE_PRICE %} checked{% endif %}><label for="marketplace_enable_price_1">{{ lang('YES') }}</label><input type="radio" id="marketplace_enable_price_0" name="marketplace_enable_price" value="0"{% if not MARKETPLACE_ENABLE_PRICE %} checked{% endif %}><label for="marketplace_enable_price_0">{{ lang('NO') }}</label></div>
+			</dd>
+		</dl>
+
+		<dl>
+			<dt><label for="marketplace_quantity_support_1">{{ lang('MARKETPLACE_QUANTITY_SUPPORT') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_QUANTITY_SUPPORT_EXPLAIN') }}</span></dt>
+			<dd>
+				<div class="mkt-switch" role="radiogroup"><input type="radio" id="marketplace_quantity_support_1" name="marketplace_quantity_support" value="1"{% if MARKETPLACE_QUANTITY_SUPPORT %} checked{% endif %}><label for="marketplace_quantity_support_1">{{ lang('YES') }}</label><input type="radio" id="marketplace_quantity_support_0" name="marketplace_quantity_support" value="0"{% if not MARKETPLACE_QUANTITY_SUPPORT %} checked{% endif %}><label for="marketplace_quantity_support_0">{{ lang('NO') }}</label></div>
+			</dd>
+		</dl>
+
+		<dl>
+			<dt><label for="marketplace_currency_default">{{ lang('MARKETPLACE_CURRENCY_DEFAULT') ~ lang('COLON') }}</label></dt>
+			<dd>
+				<select name="marketplace_currency_default" id="marketplace_currency_default">
+					{% for option in MARKETPLACE_CURRENCY_OPTIONS %}<option value="{{ option.VALUE }}"{% if option.SELECTED %} selected{% endif %}>{{ option.LABEL }}</option>{% endfor %}
+				</select>
+				<br>
+				<input type="text" name="marketplace_currency_custom" id="marketplace_currency_custom" value="" maxlength="16" placeholder="{{ lang('MARKETPLACE_CURRENCY_CUSTOM_PLACEHOLDER') }}">
+				<br>
+				<span>{{ lang('MARKETPLACE_CURRENCY_CUSTOM_EXPLAIN') }}</span>
+			</dd>
+		</dl>
+
+		<dl>
+			<dt><label for="marketplace_show_sold_ads_1">{{ lang('MARKETPLACE_SHOW_SOLD_ADS') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_SHOW_SOLD_ADS_EXPLAIN') }}</span></dt>
+			<dd>
+				<div class="mkt-switch" role="radiogroup"><input type="radio" id="marketplace_show_sold_ads_1" name="marketplace_show_sold_ads" value="1"{% if MARKETPLACE_SHOW_SOLD_ADS %} checked{% endif %}><label for="marketplace_show_sold_ads_1">{{ lang('YES') }}</label><input type="radio" id="marketplace_show_sold_ads_0" name="marketplace_show_sold_ads" value="0"{% if not MARKETPLACE_SHOW_SOLD_ADS %} checked{% endif %}><label for="marketplace_show_sold_ads_0">{{ lang('NO') }}</label></div>
+			</dd>
+		</dl>
+
+		<dl>
+			<dt><label for="marketplace_sold_visible_days">{{ lang('MARKETPLACE_SOLD_VISIBLE_DAYS') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_SOLD_VISIBLE_DAYS_EXPLAIN') }}</span></dt>
+			<dd><input type="number" name="marketplace_sold_visible_days" id="marketplace_sold_visible_days" value="{{ MARKETPLACE_SOLD_VISIBLE_DAYS }}" min="0" class="inputbox autowidth"> <span>{{ lang('DAYS') }}</span></dd>
+		</dl>
+	</fieldset>
+
+	<fieldset>
+		<legend><i class="icon fa-map-marker fa-fw" aria-hidden="true"></i> {{ lang('MARKETPLACE_LOCATION_FIELDS') }}</legend>
+
+		<dl>
+			<dt><label for="marketplace_show_city_1">{{ lang('MARKETPLACE_SHOW_CITY_FIELD') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_SHOW_CITY_FIELD_EXPLAIN') }}</span></dt>
+			<dd>
+				<div class="mkt-switch" role="radiogroup"><input type="radio" id="marketplace_show_city_1" name="marketplace_show_city" value="1"{% if MARKETPLACE_SHOW_CITY %} checked{% endif %}><label for="marketplace_show_city_1">{{ lang('YES') }}</label><input type="radio" id="marketplace_show_city_0" name="marketplace_show_city" value="0"{% if not MARKETPLACE_SHOW_CITY %} checked{% endif %}><label for="marketplace_show_city_0">{{ lang('NO') }}</label></div>
+			</dd>
+		</dl>
+
+		<dl>
+			<dt><label for="marketplace_location_presets_enabled_1">{{ lang('MARKETPLACE_LOCATION_PRESETS_ENABLED') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_LOCATION_PRESETS_ENABLED_EXPLAIN') }}</span></dt>
+			<dd>
+				<div class="mkt-switch" role="radiogroup"><input type="radio" id="marketplace_location_presets_enabled_1" name="marketplace_location_presets_enabled" value="1"{% if MARKETPLACE_LOCATION_PRESETS_ENABLED %} checked{% endif %}><label for="marketplace_location_presets_enabled_1">{{ lang('YES') }}</label><input type="radio" id="marketplace_location_presets_enabled_0" name="marketplace_location_presets_enabled" value="0"{% if not MARKETPLACE_LOCATION_PRESETS_ENABLED %} checked{% endif %}><label for="marketplace_location_presets_enabled_0">{{ lang('NO') }}</label></div>
+			</dd>
+		</dl>
+
+		<dl>
+			<dt><label for="marketplace_location_country_depends_region_1">{{ lang('MARKETPLACE_LOCATION_COUNTRY_DEPENDS_REGION') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_LOCATION_COUNTRY_DEPENDS_REGION_EXPLAIN') }}</span></dt>
+			<dd>
+				<div class="mkt-switch" role="radiogroup"><input type="radio" id="marketplace_location_country_depends_region_1" name="marketplace_location_country_depends_region" value="1"{% if MARKETPLACE_LOCATION_COUNTRY_DEPENDS_REGION %} checked{% endif %}><label for="marketplace_location_country_depends_region_1">{{ lang('YES') }}</label><input type="radio" id="marketplace_location_country_depends_region_0" name="marketplace_location_country_depends_region" value="0"{% if not MARKETPLACE_LOCATION_COUNTRY_DEPENDS_REGION %} checked{% endif %}><label for="marketplace_location_country_depends_region_0">{{ lang('NO') }}</label></div>
+			</dd>
+		</dl>
+
+		<dl>
+			<dt><label for="marketplace_region_options_text">{{ lang('MARKETPLACE_REGION_OPTIONS') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_REGION_OPTIONS_EXPLAIN') }}</span></dt>
+			<dd><textarea name="marketplace_region_options_text" id="marketplace_region_options_text" class="inputbox" rows="6">{{ MARKETPLACE_REGION_OPTIONS_TEXT }}</textarea></dd>
+		</dl>
+
+		<dl>
+			<dt><label for="marketplace_country_options_text">{{ lang('MARKETPLACE_COUNTRY_OPTIONS') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_COUNTRY_OPTIONS_EXPLAIN') }}</span></dt>
+			<dd><textarea name="marketplace_country_options_text" id="marketplace_country_options_text" class="inputbox" rows="8">{{ MARKETPLACE_COUNTRY_OPTIONS_TEXT }}</textarea></dd>
+		</dl>
+	</fieldset>
+
+	<fieldset>
+		<legend><i class="icon fa-magic fa-fw" aria-hidden="true"></i> {{ lang('MARKETPLACE_ADVANCED_FEATURES') }}</legend>
+
+		<dl>
+			<dt><label for="marketplace_price_drop_alerts_1">{{ lang('MARKETPLACE_ACP_PRICE_DROP_ALERTS') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_ACP_PRICE_DROP_ALERTS_EXPLAIN') }}</span></dt>
+			<dd><div class="mkt-switch" role="radiogroup"><input type="radio" id="marketplace_price_drop_alerts_1" name="marketplace_price_drop_alerts" value="1"{% if MARKETPLACE_PRICE_DROP_ALERTS %} checked{% endif %}><label for="marketplace_price_drop_alerts_1">{{ lang('YES') }}</label><input type="radio" id="marketplace_price_drop_alerts_0" name="marketplace_price_drop_alerts" value="0"{% if not MARKETPLACE_PRICE_DROP_ALERTS %} checked{% endif %}><label for="marketplace_price_drop_alerts_0">{{ lang('NO') }}</label></div></dd>
+		</dl>
+		<dl>
+			<dt><label for="marketplace_price_drop_email_1">{{ lang('MARKETPLACE_ACP_PRICE_DROP_EMAIL') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_ACP_PRICE_DROP_EMAIL_EXPLAIN') }}</span></dt>
+			<dd><div class="mkt-switch" role="radiogroup"><input type="radio" id="marketplace_price_drop_email_1" name="marketplace_price_drop_email" value="1"{% if MARKETPLACE_PRICE_DROP_EMAIL %} checked{% endif %}><label for="marketplace_price_drop_email_1">{{ lang('YES') }}</label><input type="radio" id="marketplace_price_drop_email_0" name="marketplace_price_drop_email" value="0"{% if not MARKETPLACE_PRICE_DROP_EMAIL %} checked{% endif %}><label for="marketplace_price_drop_email_0">{{ lang('NO') }}</label></div></dd>
+		</dl>
+		<dl>
+			<dt><label for="marketplace_similar_ads_1">{{ lang('MARKETPLACE_ACP_SIMILAR_ADS') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_ACP_SIMILAR_ADS_EXPLAIN') }}</span></dt>
+			<dd><div class="mkt-switch" role="radiogroup"><input type="radio" id="marketplace_similar_ads_1" name="marketplace_similar_ads" value="1"{% if MARKETPLACE_SIMILAR_ADS %} checked{% endif %}><label for="marketplace_similar_ads_1">{{ lang('YES') }}</label><input type="radio" id="marketplace_similar_ads_0" name="marketplace_similar_ads" value="0"{% if not MARKETPLACE_SIMILAR_ADS %} checked{% endif %}><label for="marketplace_similar_ads_0">{{ lang('NO') }}</label></div></dd>
+		</dl>
+		<dl>
+			<dt><label for="marketplace_safety_tips_1">{{ lang('MARKETPLACE_ACP_SAFETY_TIPS') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_ACP_SAFETY_TIPS_EXPLAIN') }}</span></dt>
+			<dd><div class="mkt-switch" role="radiogroup"><input type="radio" id="marketplace_safety_tips_1" name="marketplace_safety_tips" value="1"{% if MARKETPLACE_SAFETY_TIPS %} checked{% endif %}><label for="marketplace_safety_tips_1">{{ lang('YES') }}</label><input type="radio" id="marketplace_safety_tips_0" name="marketplace_safety_tips" value="0"{% if not MARKETPLACE_SAFETY_TIPS %} checked{% endif %}><label for="marketplace_safety_tips_0">{{ lang('NO') }}</label></div></dd>
+		</dl>
+		<dl>
+			<dt><label for="marketplace_share_buttons_1">{{ lang('MARKETPLACE_ACP_SHARE_BUTTONS') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_ACP_SHARE_BUTTONS_EXPLAIN') }}</span></dt>
+			<dd><div class="mkt-switch" role="radiogroup"><input type="radio" id="marketplace_share_buttons_1" name="marketplace_share_buttons" value="1"{% if MARKETPLACE_SHARE_BUTTONS %} checked{% endif %}><label for="marketplace_share_buttons_1">{{ lang('YES') }}</label><input type="radio" id="marketplace_share_buttons_0" name="marketplace_share_buttons" value="0"{% if not MARKETPLACE_SHARE_BUTTONS %} checked{% endif %}><label for="marketplace_share_buttons_0">{{ lang('NO') }}</label></div></dd>
+		</dl>
+		<dl>
+			<dt><label for="marketplace_native_notifications_1">{{ lang('MARKETPLACE_ACP_NATIVE_NOTIFICATIONS') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_ACP_NATIVE_NOTIFICATIONS_EXPLAIN') }}</span></dt>
+			<dd><div class="mkt-switch" role="radiogroup"><input type="radio" id="marketplace_native_notifications_1" name="marketplace_native_notifications" value="1"{% if MARKETPLACE_NATIVE_NOTIFICATIONS %} checked{% endif %}><label for="marketplace_native_notifications_1">{{ lang('YES') }}</label><input type="radio" id="marketplace_native_notifications_0" name="marketplace_native_notifications" value="0"{% if not MARKETPLACE_NATIVE_NOTIFICATIONS %} checked{% endif %}><label for="marketplace_native_notifications_0">{{ lang('NO') }}</label></div></dd>
+		</dl>
+		<dl>
+			<dt><label for="marketplace_drafts_enabled_1">{{ lang('MARKETPLACE_ACP_DRAFTS_ENABLED') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_ACP_DRAFTS_ENABLED_EXPLAIN') }}</span></dt>
+			<dd><div class="mkt-switch" role="radiogroup"><input type="radio" id="marketplace_drafts_enabled_1" name="marketplace_drafts_enabled" value="1"{% if MARKETPLACE_DRAFTS_ENABLED %} checked{% endif %}><label for="marketplace_drafts_enabled_1">{{ lang('YES') }}</label><input type="radio" id="marketplace_drafts_enabled_0" name="marketplace_drafts_enabled" value="0"{% if not MARKETPLACE_DRAFTS_ENABLED %} checked{% endif %}><label for="marketplace_drafts_enabled_0">{{ lang('NO') }}</label></div></dd>
+		</dl>
+		<dl>
+			<dt><label for="marketplace_drafts_max">{{ lang('MARKETPLACE_ACP_DRAFTS_MAX') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_ACP_DRAFTS_MAX_EXPLAIN') }}</span></dt>
+			<dd><input type="number" id="marketplace_drafts_max" name="marketplace_drafts_max" value="{{ MARKETPLACE_DRAFTS_MAX }}" min="1" max="50"></dd>
+		</dl>
+		<dl>
+			<dt><label for="marketplace_newuser_days">{{ lang('MARKETPLACE_ACP_NEWUSER_DAYS') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_ACP_NEWUSER_DAYS_EXPLAIN') }}</span></dt>
+			<dd><input type="number" id="marketplace_newuser_days" name="marketplace_newuser_days" value="{{ MARKETPLACE_NEWUSER_DAYS }}" min="0" max="365"></dd>
+		</dl>
+		<dl>
+			<dt><label for="marketplace_newuser_ads_per_hour">{{ lang('MARKETPLACE_ACP_NEWUSER_ADS_PER_HOUR') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_ACP_NEWUSER_ADS_PER_HOUR_EXPLAIN') }}</span></dt>
+			<dd><input type="number" id="marketplace_newuser_ads_per_hour" name="marketplace_newuser_ads_per_hour" value="{{ MARKETPLACE_NEWUSER_ADS_PER_HOUR }}" min="0" max="100"></dd>
+		</dl>
+		<dl>
+			<dt><label for="marketplace_duplicate_action">{{ lang('MARKETPLACE_ACP_DUPLICATE_ACTION') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_ACP_DUPLICATE_ACTION_EXPLAIN') }}</span></dt>
+			<dd><select name="marketplace_duplicate_action" id="marketplace_duplicate_action">
+				<option value="0"{% if MARKETPLACE_DUPLICATE_ACTION == 0 %} selected{% endif %}>{{ lang('MARKETPLACE_ACP_DUPLICATE_OFF') }}</option>
+				<option value="1"{% if MARKETPLACE_DUPLICATE_ACTION == 1 %} selected{% endif %}>{{ lang('MARKETPLACE_ACP_DUPLICATE_REVIEW') }}</option>
+				<option value="2"{% if MARKETPLACE_DUPLICATE_ACTION == 2 %} selected{% endif %}>{{ lang('MARKETPLACE_ACP_DUPLICATE_BLOCK') }}</option>
+			</select></dd>
+		</dl>
+		<dl>
+			<dt><label for="marketplace_offers_enabled_1">{{ lang('MARKETPLACE_ACP_OFFERS_ENABLED') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_ACP_OFFERS_ENABLED_EXPLAIN') }}</span></dt>
+			<dd><div class="mkt-switch" role="radiogroup"><input type="radio" id="marketplace_offers_enabled_1" name="marketplace_offers_enabled" value="1"{% if MARKETPLACE_OFFERS_ENABLED %} checked{% endif %}><label for="marketplace_offers_enabled_1">{{ lang('YES') }}</label><input type="radio" id="marketplace_offers_enabled_0" name="marketplace_offers_enabled" value="0"{% if not MARKETPLACE_OFFERS_ENABLED %} checked{% endif %}><label for="marketplace_offers_enabled_0">{{ lang('NO') }}</label></div></dd>
+		</dl>
+		<dl>
+			<dt><label for="marketplace_offer_min_percent">{{ lang('MARKETPLACE_ACP_OFFER_MIN_PERCENT') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_ACP_OFFER_MIN_PERCENT_EXPLAIN') }}</span></dt>
+			<dd><input type="number" id="marketplace_offer_min_percent" name="marketplace_offer_min_percent" value="{{ MARKETPLACE_OFFER_MIN_PERCENT }}" min="0" max="99"></dd>
+		</dl>
+		<dl>
+			<dt><label for="marketplace_offer_expire_days">{{ lang('MARKETPLACE_ACP_OFFER_EXPIRE_DAYS') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_ACP_OFFER_EXPIRE_DAYS_EXPLAIN') }}</span></dt>
+			<dd><input type="number" id="marketplace_offer_expire_days" name="marketplace_offer_expire_days" value="{{ MARKETPLACE_OFFER_EXPIRE_DAYS }}" min="1" max="30"></dd>
+		</dl>
+		<dl>
+			<dt><label for="marketplace_questions_enabled_1">{{ lang('MARKETPLACE_ACP_QUESTIONS_ENABLED') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_ACP_QUESTIONS_ENABLED_EXPLAIN') }}</span></dt>
+			<dd><div class="mkt-switch" role="radiogroup"><input type="radio" id="marketplace_questions_enabled_1" name="marketplace_questions_enabled" value="1"{% if MARKETPLACE_QUESTIONS_ENABLED %} checked{% endif %}><label for="marketplace_questions_enabled_1">{{ lang('YES') }}</label><input type="radio" id="marketplace_questions_enabled_0" name="marketplace_questions_enabled" value="0"{% if not MARKETPLACE_QUESTIONS_ENABLED %} checked{% endif %}><label for="marketplace_questions_enabled_0">{{ lang('NO') }}</label></div></dd>
+		</dl>
+		<dl>
+			<dt><label for="marketplace_questions_per_hour">{{ lang('MARKETPLACE_ACP_QUESTIONS_PER_HOUR') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_ACP_QUESTIONS_PER_HOUR_EXPLAIN') }}</span></dt>
+			<dd><input type="number" id="marketplace_questions_per_hour" name="marketplace_questions_per_hour" value="{{ MARKETPLACE_QUESTIONS_PER_HOUR }}" min="1" max="100"></dd>
+		</dl>
+		<dl>
+			<dt><label for="marketplace_rss_enabled_1">{{ lang('MARKETPLACE_ACP_RSS_ENABLED') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_ACP_RSS_ENABLED_EXPLAIN') }}</span></dt>
+			<dd><div class="mkt-switch" role="radiogroup"><input type="radio" id="marketplace_rss_enabled_1" name="marketplace_rss_enabled" value="1"{% if MARKETPLACE_RSS_ENABLED %} checked{% endif %}><label for="marketplace_rss_enabled_1">{{ lang('YES') }}</label><input type="radio" id="marketplace_rss_enabled_0" name="marketplace_rss_enabled" value="0"{% if not MARKETPLACE_RSS_ENABLED %} checked{% endif %}><label for="marketplace_rss_enabled_0">{{ lang('NO') }}</label></div>
+			{% if MARKETPLACE_RSS_ENABLED %}<br><input type="text" value="{{ MARKETPLACE_RSS_URL }}" readonly onclick="this.select()" aria-label="{{ lang('MARKETPLACE_ACP_RSS_ENABLED') }}">{% endif %}</dd>
+		</dl>
+		<dl>
+			<dt><label for="marketplace_sitemap_url">{{ lang('MARKETPLACE_ACP_SITEMAP_URL') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_ACP_SITEMAP_URL_EXPLAIN') }}</span></dt>
+			<dd><input type="text" id="marketplace_sitemap_url" value="{{ MARKETPLACE_SITEMAP_URL }}" readonly onclick="this.select()"></dd>
+		</dl>
+		<dl>
+			<dt><label for="marketplace_saved_search_enabled_1">{{ lang('MARKETPLACE_ACP_SAVED_SEARCH_ENABLED') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_ACP_SAVED_SEARCH_ENABLED_EXPLAIN') }}</span></dt>
+			<dd><div class="mkt-switch" role="radiogroup"><input type="radio" id="marketplace_saved_search_enabled_1" name="marketplace_saved_search_enabled" value="1"{% if MARKETPLACE_SAVED_SEARCH_ENABLED %} checked{% endif %}><label for="marketplace_saved_search_enabled_1">{{ lang('YES') }}</label><input type="radio" id="marketplace_saved_search_enabled_0" name="marketplace_saved_search_enabled" value="0"{% if not MARKETPLACE_SAVED_SEARCH_ENABLED %} checked{% endif %}><label for="marketplace_saved_search_enabled_0">{{ lang('NO') }}</label></div></dd>
+		</dl>
+		<dl>
+			<dt><label for="marketplace_saved_search_max">{{ lang('MARKETPLACE_ACP_SAVED_SEARCH_MAX') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_ACP_SAVED_SEARCH_MAX_EXPLAIN') }}</span></dt>
+			<dd><input type="number" id="marketplace_saved_search_max" name="marketplace_saved_search_max" value="{{ MARKETPLACE_SAVED_SEARCH_MAX }}" min="1" max="100"></dd>
+		</dl>
+		<dl>
+			<dt><label for="marketplace_saved_search_email_1">{{ lang('MARKETPLACE_ACP_SAVED_SEARCH_EMAIL') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_ACP_SAVED_SEARCH_EMAIL_EXPLAIN') }}</span></dt>
+			<dd><div class="mkt-switch" role="radiogroup"><input type="radio" id="marketplace_saved_search_email_1" name="marketplace_saved_search_email" value="1"{% if MARKETPLACE_SAVED_SEARCH_EMAIL %} checked{% endif %}><label for="marketplace_saved_search_email_1">{{ lang('YES') }}</label><input type="radio" id="marketplace_saved_search_email_0" name="marketplace_saved_search_email" value="0"{% if not MARKETPLACE_SAVED_SEARCH_EMAIL %} checked{% endif %}><label for="marketplace_saved_search_email_0">{{ lang('NO') }}</label></div></dd>
+		</dl>
+
+		<dl>
+			<dt><label for="marketplace_allow_reports_1">{{ lang('MARKETPLACE_ALLOW_REPORTS') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_ALLOW_REPORTS_EXPLAIN') }}</span></dt>
+			<dd>
+				<div class="mkt-switch" role="radiogroup"><input type="radio" id="marketplace_allow_reports_1" name="marketplace_allow_reports" value="1"{% if MARKETPLACE_ALLOW_REPORTS %} checked{% endif %}><label for="marketplace_allow_reports_1">{{ lang('YES') }}</label><input type="radio" id="marketplace_allow_reports_0" name="marketplace_allow_reports" value="0"{% if not MARKETPLACE_ALLOW_REPORTS %} checked{% endif %}><label for="marketplace_allow_reports_0">{{ lang('NO') }}</label></div>
+			</dd>
+		</dl>
+
+		<dl>
+			<dt><label for="marketplace_allow_follows_1">{{ lang('MARKETPLACE_ALLOW_FOLLOWS') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_ALLOW_FOLLOWS_EXPLAIN') }}</span></dt>
+			<dd>
+				<div class="mkt-switch" role="radiogroup"><input type="radio" id="marketplace_allow_follows_1" name="marketplace_allow_follows" value="1"{% if MARKETPLACE_ALLOW_FOLLOWS %} checked{% endif %}><label for="marketplace_allow_follows_1">{{ lang('YES') }}</label><input type="radio" id="marketplace_allow_follows_0" name="marketplace_allow_follows" value="0"{% if not MARKETPLACE_ALLOW_FOLLOWS %} checked{% endif %}><label for="marketplace_allow_follows_0">{{ lang('NO') }}</label></div>
+			</dd>
+		</dl>
+
+		<dl>
+			<dt><label for="marketplace_allow_bump_1">{{ lang('MARKETPLACE_ALLOW_BUMP') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_ALLOW_BUMP_EXPLAIN') }}</span></dt>
+			<dd>
+				<div class="mkt-switch" role="radiogroup"><input type="radio" id="marketplace_allow_bump_1" name="marketplace_allow_bump" value="1"{% if MARKETPLACE_ALLOW_BUMP %} checked{% endif %}><label for="marketplace_allow_bump_1">{{ lang('YES') }}</label><input type="radio" id="marketplace_allow_bump_0" name="marketplace_allow_bump" value="0"{% if not MARKETPLACE_ALLOW_BUMP %} checked{% endif %}><label for="marketplace_allow_bump_0">{{ lang('NO') }}</label></div>
+			</dd>
+		</dl>
+
+		<dl>
+			<dt><label for="marketplace_bump_interval_days">{{ lang('MARKETPLACE_BUMP_INTERVAL_DAYS') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_BUMP_INTERVAL_DAYS_EXPLAIN') }}</span></dt>
+			<dd><input type="number" name="marketplace_bump_interval_days" id="marketplace_bump_interval_days" value="{{ MARKETPLACE_BUMP_INTERVAL_DAYS }}" min="0" class="inputbox autowidth"> <span>{{ lang('DAYS') }}</span></dd>
+		</dl>
+
+		<dl>
+			<dt><label for="marketplace_allow_featured_1">{{ lang('MARKETPLACE_ALLOW_FEATURED') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_ALLOW_FEATURED_EXPLAIN') }}</span></dt>
+			<dd>
+				<div class="mkt-switch" role="radiogroup"><input type="radio" id="marketplace_allow_featured_1" name="marketplace_allow_featured" value="1"{% if MARKETPLACE_ALLOW_FEATURED %} checked{% endif %}><label for="marketplace_allow_featured_1">{{ lang('YES') }}</label><input type="radio" id="marketplace_allow_featured_0" name="marketplace_allow_featured" value="0"{% if not MARKETPLACE_ALLOW_FEATURED %} checked{% endif %}><label for="marketplace_allow_featured_0">{{ lang('NO') }}</label></div>
+			</dd>
+		</dl>
+
+		<dl>
+			<dt><label for="marketplace_featured_days">{{ lang('MARKETPLACE_FEATURED_DAYS') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_FEATURED_DAYS_EXPLAIN') }}</span></dt>
+			<dd><input type="number" name="marketplace_featured_days" id="marketplace_featured_days" value="{{ MARKETPLACE_FEATURED_DAYS }}" min="1" class="inputbox autowidth"> <span>{{ lang('DAYS') }}</span></dd>
+		</dl>
+
+		<dl>
+			<dt><label for="marketplace_allow_boosted_1">{{ lang('MARKETPLACE_ALLOW_BOOSTED') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_ALLOW_BOOSTED_EXPLAIN') }}</span></dt>
+			<dd>
+				<div class="mkt-switch" role="radiogroup"><input type="radio" id="marketplace_allow_boosted_1" name="marketplace_allow_boosted" value="1"{% if MARKETPLACE_ALLOW_BOOSTED %} checked{% endif %}><label for="marketplace_allow_boosted_1">{{ lang('YES') }}</label><input type="radio" id="marketplace_allow_boosted_0" name="marketplace_allow_boosted" value="0"{% if not MARKETPLACE_ALLOW_BOOSTED %} checked{% endif %}><label for="marketplace_allow_boosted_0">{{ lang('NO') }}</label></div>
+			</dd>
+		</dl>
+
+		<dl>
+			<dt><label for="marketplace_boosted_days">{{ lang('MARKETPLACE_BOOSTED_DAYS') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_BOOSTED_DAYS_EXPLAIN') }}</span></dt>
+			<dd><input type="number" name="marketplace_boosted_days" id="marketplace_boosted_days" value="{{ MARKETPLACE_BOOSTED_DAYS }}" min="1" class="inputbox autowidth"> <span>{{ lang('DAYS') }}</span></dd>
+		</dl>
+
+
+		<dl>
+			<dt><label for="marketplace_allow_promotion_requests_1">{{ lang('MARKETPLACE_ALLOW_PROMOTION_REQUESTS') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_ALLOW_PROMOTION_REQUESTS_EXPLAIN') }}</span></dt>
+			<dd>
+				<div class="mkt-switch" role="radiogroup"><input type="radio" id="marketplace_allow_promotion_requests_1" name="marketplace_allow_promotion_requests" value="1"{% if MARKETPLACE_ALLOW_PROMOTION_REQUESTS %} checked{% endif %}><label for="marketplace_allow_promotion_requests_1">{{ lang('YES') }}</label><input type="radio" id="marketplace_allow_promotion_requests_0" name="marketplace_allow_promotion_requests" value="0"{% if not MARKETPLACE_ALLOW_PROMOTION_REQUESTS %} checked{% endif %}><label for="marketplace_allow_promotion_requests_0">{{ lang('NO') }}</label></div>
+			</dd>
+		</dl>
+	</fieldset>
+
+	<fieldset>
+		<legend><i class="icon fa-credit-card fa-fw" aria-hidden="true"></i> {{ lang('MARKETPLACE_PAYMENTS') }}</legend>
+
+		<dl>
+			<dt><label for="marketplace_direct_purchase_enabled_1">{{ lang('MARKETPLACE_DIRECT_PURCHASE_ENABLED') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_DIRECT_PURCHASE_ENABLED_EXPLAIN') }}</span></dt>
+			<dd>
+				<div class="mkt-switch" role="radiogroup"><input type="radio" id="marketplace_direct_purchase_enabled_1" name="marketplace_direct_purchase_enabled" value="1"{% if MARKETPLACE_DIRECT_PURCHASE_ENABLED %} checked{% endif %}><label for="marketplace_direct_purchase_enabled_1">{{ lang('YES') }}</label><input type="radio" id="marketplace_direct_purchase_enabled_0" name="marketplace_direct_purchase_enabled" value="0"{% if not MARKETPLACE_DIRECT_PURCHASE_ENABLED %} checked{% endif %}><label for="marketplace_direct_purchase_enabled_0">{{ lang('NO') }}</label></div>
+			</dd>
+		</dl>
+
+		<dl>
+			<dt><label for="marketplace_purchase_stale_days">{{ lang('MARKETPLACE_PURCHASE_STALE_DAYS') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_PURCHASE_STALE_DAYS_EXPLAIN') }}</span></dt>
+			<dd><input type="number" name="marketplace_purchase_stale_days" id="marketplace_purchase_stale_days" value="{{ MARKETPLACE_PURCHASE_STALE_DAYS }}" min="0" max="365" class="inputbox autowidth"> <span>{{ lang('DAYS') }}</span></dd>
+		</dl>
+	</fieldset>
+
+	<fieldset>
+		<legend><i class="icon fa-paypal fa-fw" aria-hidden="true"></i> {{ lang('MARKETPLACE_GATEWAY_PAYPAL') }}</legend>
+		<p>{{ lang('MARKETPLACE_GATEWAY_SETTINGS_EXPLAIN') }}</p>
+
+		<dl>
+			<dt><label for="marketplace_paypal_enabled_1">{{ lang('MARKETPLACE_PAYPAL_ENABLED') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_PAYPAL_ENABLED_EXPLAIN') }}</span></dt>
+			<dd>
+				<div class="mkt-switch" role="radiogroup"><input type="radio" id="marketplace_paypal_enabled_1" name="marketplace_paypal_enabled" value="1"{% if MARKETPLACE_PAYPAL_ENABLED %} checked{% endif %}><label for="marketplace_paypal_enabled_1">{{ lang('YES') }}</label><input type="radio" id="marketplace_paypal_enabled_0" name="marketplace_paypal_enabled" value="0"{% if not MARKETPLACE_PAYPAL_ENABLED %} checked{% endif %}><label for="marketplace_paypal_enabled_0">{{ lang('NO') }}</label></div>
+			</dd>
+		</dl>
+
+		<dl>
+			<dt><label for="marketplace_paypal_sandbox_1">{{ lang('MARKETPLACE_PAYPAL_SANDBOX') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_PAYPAL_SANDBOX_EXPLAIN') }}</span></dt>
+			<dd>
+				<div class="mkt-switch" role="radiogroup"><input type="radio" id="marketplace_paypal_sandbox_1" name="marketplace_paypal_sandbox" value="1"{% if MARKETPLACE_PAYPAL_SANDBOX %} checked{% endif %}><label for="marketplace_paypal_sandbox_1">{{ lang('YES') }}</label><input type="radio" id="marketplace_paypal_sandbox_0" name="marketplace_paypal_sandbox" value="0"{% if not MARKETPLACE_PAYPAL_SANDBOX %} checked{% endif %}><label for="marketplace_paypal_sandbox_0">{{ lang('NO') }}</label></div>
+			</dd>
+		</dl>
+
+		<dl>
+			<dt><label for="marketplace_paypal_sandbox_business">{{ lang('MARKETPLACE_PAYPAL_SANDBOX_BUSINESS') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_PAYPAL_SANDBOX_BUSINESS_EXPLAIN') }}</span></dt>
+			<dd><input type="email" name="marketplace_paypal_sandbox_business" id="marketplace_paypal_sandbox_business" value="{{ MARKETPLACE_PAYPAL_SANDBOX_BUSINESS }}" class="inputbox" size="40" placeholder="sb-merchant@example.com"></dd>
+		</dl>
+
+		<dl>
+			<dt><label for="marketplace_paypal_business">{{ lang('MARKETPLACE_PAYPAL_BUSINESS') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_PAYPAL_BUSINESS_EXPLAIN') }}</span></dt>
+			<dd><input type="email" name="marketplace_paypal_business" id="marketplace_paypal_business" value="{{ MARKETPLACE_PAYPAL_BUSINESS }}" class="inputbox" size="40" placeholder="merchant@example.com"></dd>
+		</dl>
+
+		<dl>
+			<dt><label for="marketplace_paypal_currency">{{ lang('MARKETPLACE_PAYPAL_CURRENCY') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_PAYPAL_CURRENCY_EXPLAIN') }}</span></dt>
+			<dd>
+				<select name="marketplace_paypal_currency" id="marketplace_paypal_currency">
+					{% for currency in PAYPAL_CURRENCY_OPTIONS %}
+						<option value="{{ currency.CODE }}"{% if currency.S_SELECTED %} selected{% endif %}>{{ currency.LABEL }}</option>
+					{% endfor %}
+				</select>
+			</dd>
+		</dl>
+
+		<dl>
+			<dt><label>{{ lang('MARKETPLACE_PAYPAL_IPN_URL') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_PAYPAL_IPN_URL_EXPLAIN') }}</span></dt>
+			<dd><input type="text" readonly value="{{ MARKETPLACE_PAYPAL_IPN_URL }}" class="inputbox" size="70" onclick="this.select();"></dd>
+		</dl>
+
+	</fieldset>
+
+	<fieldset>
+		<legend><i class="icon fa-qrcode fa-fw" aria-hidden="true"></i> {{ lang('MARKETPLACE_GATEWAY_PIX') }}</legend>
+
+		<dl>
+			<dt><label for="marketplace_gateway_pix_enabled_1">{{ lang('MARKETPLACE_GATEWAY_PIX') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_GATEWAY_PIX_EXPLAIN') }}</span></dt>
+			<dd>
+				<div class="mkt-switch" role="radiogroup"><input type="radio" id="marketplace_gateway_pix_enabled_1" name="marketplace_gateway_pix_enabled" value="1"{% if MARKETPLACE_GATEWAY_PIX_ENABLED %} checked{% endif %}><label for="marketplace_gateway_pix_enabled_1">{{ lang('YES') }}</label><input type="radio" id="marketplace_gateway_pix_enabled_0" name="marketplace_gateway_pix_enabled" value="0"{% if not MARKETPLACE_GATEWAY_PIX_ENABLED %} checked{% endif %}><label for="marketplace_gateway_pix_enabled_0">{{ lang('NO') }}</label></div>
+				<br><label>{{ lang('MARKETPLACE_GATEWAY_PIX_KEY_TYPE') }}{{ lang('COLON') }}
+					<select name="marketplace_gateway_pix_key_type">
+						<option value="cpf"{% if MARKETPLACE_GATEWAY_PIX_KEY_TYPE == 'cpf' %} selected{% endif %}>CPF</option>
+						<option value="cnpj"{% if MARKETPLACE_GATEWAY_PIX_KEY_TYPE == 'cnpj' %} selected{% endif %}>CNPJ</option>
+						<option value="email"{% if MARKETPLACE_GATEWAY_PIX_KEY_TYPE == 'email' %} selected{% endif %}>E-mail</option>
+						<option value="phone"{% if MARKETPLACE_GATEWAY_PIX_KEY_TYPE == 'phone' %} selected{% endif %}>{{ lang('MARKETPLACE_PHONE') }}</option>
+						<option value="random"{% if MARKETPLACE_GATEWAY_PIX_KEY_TYPE == 'random' %} selected{% endif %}>{{ lang('MARKETPLACE_GATEWAY_PIX_RANDOM_KEY') }}</option>
+					</select>
+				</label>
+				<br><input type="text" name="marketplace_gateway_pix_key" value="{{ MARKETPLACE_GATEWAY_PIX_KEY }}" class="inputbox" size="55" placeholder="{{ lang('MARKETPLACE_GATEWAY_PIX_KEY') }}">
+				{% if MARKETPLACE_GATEWAY_PIX_KEY_MASKED %}<br><small>{{ lang('MARKETPLACE_GATEWAY_PIX_KEY_MASKED') }}{{ lang('COLON') }} {{ MARKETPLACE_GATEWAY_PIX_KEY_MASKED }}</small>{% endif %}
+				<br><input type="text" name="marketplace_gateway_pix_receiver_name" value="{{ MARKETPLACE_GATEWAY_PIX_RECEIVER_NAME }}" class="inputbox" size="55" placeholder="{{ lang('MARKETPLACE_GATEWAY_PIX_RECEIVER_NAME') }}">
+				<br><input type="text" name="marketplace_gateway_pix_receiver_city" value="{{ MARKETPLACE_GATEWAY_PIX_RECEIVER_CITY }}" class="inputbox" size="35" placeholder="{{ lang('MARKETPLACE_GATEWAY_PIX_RECEIVER_CITY') }}">
+				<br><label>{{ lang('MARKETPLACE_GATEWAY_PIX_DEADLINE') }}{{ lang('COLON') }} <input type="number" name="marketplace_gateway_pix_deadline_minutes" value="{{ MARKETPLACE_GATEWAY_PIX_DEADLINE_MINUTES }}" min="5" class="inputbox autowidth"> {{ lang('MARKETPLACE_MINUTES') }}</label>
+				<br><textarea name="marketplace_gateway_pix_instructions" class="inputbox" rows="3" placeholder="{{ lang('MARKETPLACE_GATEWAY_PIX_INSTRUCTIONS') }}">{{ MARKETPLACE_GATEWAY_PIX_INSTRUCTIONS }}</textarea>
+			</dd>
+		</dl>
+
+	</fieldset>
+
+	<fieldset>
+		<legend><i class="icon fa-clock-o fa-fw" aria-hidden="true"></i> {{ lang('MARKETPLACE_GATEWAY_UPCOMING') }}</legend>
+		<p>{{ lang('MARKETPLACE_GATEWAY_UPCOMING_EXPLAIN') }}</p>
+
+		<dl>
+			<dt><label for="marketplace_gateway_stripe_enabled_1">{{ lang('MARKETPLACE_GATEWAY_STRIPE') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_GATEWAY_FUTURE_EXPLAIN') }}</span></dt>
+			<dd>
+				<div class="mkt-switch" role="radiogroup"><input type="radio" id="marketplace_gateway_stripe_enabled_1" name="marketplace_gateway_stripe_enabled" value="1"{% if MARKETPLACE_GATEWAY_STRIPE_ENABLED %} checked{% endif %}><label for="marketplace_gateway_stripe_enabled_1">{{ lang('YES') }}</label><input type="radio" id="marketplace_gateway_stripe_enabled_0" name="marketplace_gateway_stripe_enabled" value="0"{% if not MARKETPLACE_GATEWAY_STRIPE_ENABLED %} checked{% endif %}><label for="marketplace_gateway_stripe_enabled_0">{{ lang('NO') }}</label></div>
+				<br><input type="text" name="marketplace_gateway_stripe_public_key" value="{{ MARKETPLACE_GATEWAY_STRIPE_PUBLIC_KEY }}" class="inputbox" size="55" placeholder="pk_test_...">
+				<br><input type="text" name="marketplace_gateway_stripe_secret_key" value="{{ MARKETPLACE_GATEWAY_STRIPE_SECRET_KEY }}" class="inputbox" size="55" placeholder="sk_test_...">
+			</dd>
+		</dl>
+
+		<dl>
+			<dt><label for="marketplace_gateway_mercadopago_enabled_1">{{ lang('MARKETPLACE_GATEWAY_MERCADOPAGO') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_GATEWAY_FUTURE_EXPLAIN') }}</span></dt>
+			<dd>
+				<div class="mkt-switch" role="radiogroup"><input type="radio" id="marketplace_gateway_mercadopago_enabled_1" name="marketplace_gateway_mercadopago_enabled" value="1"{% if MARKETPLACE_GATEWAY_MERCADOPAGO_ENABLED %} checked{% endif %}><label for="marketplace_gateway_mercadopago_enabled_1">{{ lang('YES') }}</label><input type="radio" id="marketplace_gateway_mercadopago_enabled_0" name="marketplace_gateway_mercadopago_enabled" value="0"{% if not MARKETPLACE_GATEWAY_MERCADOPAGO_ENABLED %} checked{% endif %}><label for="marketplace_gateway_mercadopago_enabled_0">{{ lang('NO') }}</label></div>
+				<br><input type="text" name="marketplace_gateway_mercadopago_public_key" value="{{ MARKETPLACE_GATEWAY_MERCADOPAGO_PUBLIC_KEY }}" class="inputbox" size="55" placeholder="APP_USR-...">
+				<br><input type="text" name="marketplace_gateway_mercadopago_access_token" value="{{ MARKETPLACE_GATEWAY_MERCADOPAGO_ACCESS_TOKEN }}" class="inputbox" size="55" placeholder="APP_USR-...">
+			</dd>
+		</dl>
+	</fieldset>
+
+	<fieldset class="submit-buttons">
+		<input class="button1" type="submit" id="submit" name="submit" value="{{ lang('SUBMIT') }}">
+		{{ S_FORM_TOKEN }}
+	</fieldset>
+</form>
+
+{% include 'acp_marketplace_footer.html' %}
