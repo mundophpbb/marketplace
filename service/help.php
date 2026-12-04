@@ -120,9 +120,9 @@ class help
 	}
 
 	/** Append new bundled articles without touching existing records. */
-	public function import_additions()
+	public function import_additions($lang = '')
 	{
-		$lang = isset($this->config['default_lang']) ? (string) $this->config['default_lang'] : 'en';
+		$lang = $lang !== '' ? (string) $lang : (isset($this->config['default_lang']) ? (string) $this->config['default_lang'] : 'en');
 		$existing = array_column($this->get_articles(false), 'help_slug');
 		$count = 0;
 		foreach (help_defaults::additions($lang) as $article)
@@ -145,6 +145,105 @@ class help
 			}
 		}
 		return $count;
+	}
+
+	/**
+	 * Switch the bundled articles to another language.
+	 *
+	 * An article is converted only when it is still exactly a bundled article of another
+	 * language (same link, title and text). Articles written or edited in the ACP are
+	 * kept as they are. Section, order and visibility are preserved.
+	 *
+	 * @param string $target phpBB language name
+	 * @return array{converted: int, kept: int}
+	 */
+	public function translate_defaults($target)
+	{
+		$this->load_content_functions();
+		$target = help_defaults::locale_for($target);
+		$target_articles = help_defaults::get($target);
+
+		// Every bundled article of the other languages, by link.
+		$sources = [];
+		foreach (help_defaults::locales() as $locale)
+		{
+			if ($locale === $target)
+			{
+				continue;
+			}
+			foreach (help_defaults::get($locale) as $index => $article)
+			{
+				if (isset($target_articles[$index]) && $target_articles[$index][0] === $article[0])
+				{
+					$sources[$article[1]][] = [$index, $article];
+				}
+			}
+		}
+
+		$converted = $kept = 0;
+		foreach ($this->get_articles(false) as $row)
+		{
+			$slug = (string) $row['help_slug'];
+			if (!isset($sources[$slug]))
+			{
+				continue;
+			}
+
+			$match = null;
+			foreach ($sources[$slug] as $candidate)
+			{
+				list($index, $article) = $candidate;
+				if ($this->is_unchanged_default($row, $article))
+				{
+					$match = $index;
+					break;
+				}
+			}
+
+			if ($match === null)
+			{
+				// Same link as a bundled article: either already in the target language or edited.
+				if (!$this->is_unchanged_default($row, $target_articles[$sources[$slug][0][0]]))
+				{
+					$kept++;
+				}
+				continue;
+			}
+
+			list($section, $new_slug, $title, $body) = $target_articles[$match];
+			$this->save((int) $row['help_id'], [
+				'section' => $section,
+				'slug'    => $new_slug,
+				'title'   => htmlspecialchars($title, ENT_COMPAT, 'UTF-8'),
+				'body'    => htmlspecialchars($body, ENT_COMPAT, 'UTF-8'),
+				'enabled' => (int) $row['help_enabled'],
+				'order'   => (int) $row['help_order'],
+			]);
+			$converted++;
+		}
+
+		return ['converted' => $converted, 'kept' => $kept];
+	}
+
+	/**
+	 * Whether a stored article still holds exactly the given bundled article.
+	 *
+	 * @param array $row     Stored row
+	 * @param array $article [section, slug, title, body]
+	 * @return bool
+	 */
+	protected function is_unchanged_default(array $row, array $article)
+	{
+		// Same normalisation as save(): escaped like request->variable(), trimmed, title cut.
+		if ((string) $row['help_title'] !== self::cut(trim(htmlspecialchars($article[2], ENT_COMPAT, 'UTF-8')), self::TITLE_MAX))
+		{
+			return false;
+		}
+		$body = trim(htmlspecialchars($article[3], ENT_COMPAT, 'UTF-8'));
+		$uid = $bitfield = '';
+		$flags = 0;
+		\generate_text_for_storage($body, $uid, $bitfield, $flags, true, true, false);
+		return (string) $row['help_body'] === $body;
 	}
 
 	protected function insert_defaults($lang)
