@@ -19,6 +19,11 @@
 		</dl>
 
 		<dl>
+			<dt><label for="marketplace_index_latest_ads">{{ lang('MARKETPLACE_INDEX_LATEST_ADS') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_INDEX_LATEST_ADS_EXPLAIN') }}</span></dt>
+			<dd><input type="number" name="marketplace_index_latest_ads" id="marketplace_index_latest_ads" value="{{ MARKETPLACE_INDEX_LATEST_ADS }}" min="0" max="20" class="inputbox autowidth"></dd>
+		</dl>
+
+		<dl>
 			<dt><label for="marketplace_require_approval_1">{{ lang('MARKETPLACE_REQUIRE_APPROVAL') ~ lang('COLON') }}</label><br><span>{{ lang('MARKETPLACE_REQUIRE_APPROVAL_EXPLAIN') }}</span></dt>
 			<dd>
 				<div class="mkt-switch" role="radiogroup"><input type="radio" id="marketplace_require_approval_1" name="marketplace_require_approval" value="1"{% if MARKETPLACE_REQUIRE_APPROVAL %} checked="checked"{% endif %}><label for="marketplace_require_approval_1">{{ lang('YES') }}</label><input type="radio" id="marketplace_require_approval_0" name="marketplace_require_approval" value="0"{% if not MARKETPLACE_REQUIRE_APPROVAL %} checked="checked"{% endif %}><label for="marketplace_require_approval_0">{{ lang('NO') }}</label></div>

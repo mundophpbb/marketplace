@@ -227,6 +227,7 @@ class acp_controller
 			if (empty($errors))
 			{
 				$this->config->set('marketplace_enabled', $this->request->variable('marketplace_enabled', 0));
+				$this->config->set('marketplace_index_latest_ads', min(20, max(0, $this->request->variable('marketplace_index_latest_ads', 5))));
 				$this->config->set('marketplace_require_approval', $this->request->variable('marketplace_require_approval', 0));
 				$this->config->set('marketplace_max_ads_per_user', $this->request->variable('marketplace_max_ads_per_user', 10));
 				$this->config->set('marketplace_ad_expiration_days', $this->request->variable('marketplace_ad_expiration_days', 30));
@@ -328,6 +329,7 @@ class acp_controller
 			'U_ACTION'         => $this->u_action,
 
 			'MARKETPLACE_ENABLED'            => (bool) $this->config['marketplace_enabled'],
+			'MARKETPLACE_INDEX_LATEST_ADS'   => isset($this->config['marketplace_index_latest_ads']) ? (int) $this->config['marketplace_index_latest_ads'] : 5,
 			'MARKETPLACE_REQUIRE_APPROVAL'   => (bool) $this->config['marketplace_require_approval'],
 			'MARKETPLACE_MAX_ADS_PER_USER'   => (int) $this->config['marketplace_max_ads_per_user'],
 			'MARKETPLACE_AD_EXPIRATION_DAYS' => (int) $this->config['marketplace_ad_expiration_days'],
@@ -3812,11 +3814,21 @@ class acp_controller
 		{
 			\trigger_error($this->language->lang('MARKETPLACE_HELP_NOT_INSTALLED') . \adm_back_link($this->u_action), E_USER_WARNING);
 		}
-		$help->ensure_seeded();
 
 		$action = $this->request->variable('action', '');
 		$help_id = $this->request->variable('help_id', 0);
 		$user_id = (int) $this->user->data['user_id'];
+
+		// Language used by "add new articles", "restore defaults" and "translate defaults".
+		// Defaults to the administrator's own language, then the board language.
+		$help_locales = \mundophpbb\marketplace\service\help_defaults::locales();
+		$help_lang = $this->request->variable('help_lang', '');
+		if (!in_array($help_lang, $help_locales, true))
+		{
+			$help_lang = \mundophpbb\marketplace\service\help_defaults::locale_for(!empty($this->user->data['user_lang']) ? $this->user->data['user_lang'] : (isset($this->config['default_lang']) ? $this->config['default_lang'] : 'en'));
+		}
+		// First visit: write the default articles in that language.
+		$help->ensure_seeded($help_lang);
 
 		// Switches.
 		if ($this->request->is_set_post('submit_settings'))
@@ -3837,13 +3849,13 @@ class acp_controller
 			{
 				\trigger_error($this->language->lang('FORM_INVALID') . \adm_back_link($this->u_action), E_USER_WARNING);
 			}
-			$count = $help->import_additions();
+			$count = $help->import_additions($help_lang);
 			$this->log->add('admin', $user_id, $this->user->ip, 'LOG_MARKETPLACE_HELP_IMPORTED', false, [$count]);
 			\trigger_error($this->language->lang('MARKETPLACE_HELP_IMPORTED', $count) . \adm_back_link($this->u_action));
 		}
 
-		// Delete and restore ask for confirmation.
-		if (($action === 'delete' && $help_id) || $action === 'restore')
+		// Delete, restore and translate ask for confirmation.
+		if (($action === 'delete' && $help_id) || $action === 'restore' || $action === 'translate')
 		{
 			if ($this->request->is_set_post('cancel'))
 			{
@@ -3858,7 +3870,13 @@ class acp_controller
 					$this->log->add('admin', $user_id, $this->user->ip, 'LOG_MARKETPLACE_HELP_DELETED', false, [$help_id]);
 					\trigger_error($this->language->lang('MARKETPLACE_HELP_DELETED') . \adm_back_link($this->u_action));
 				}
-				$count = $help->restore_defaults();
+				if ($action === 'translate')
+				{
+					$result = $help->translate_defaults($help_lang);
+					$this->log->add('admin', $user_id, $this->user->ip, 'LOG_MARKETPLACE_HELP_TRANSLATED', false, [$help_lang, $result['converted']]);
+					\trigger_error($this->language->lang('MARKETPLACE_HELP_TRANSLATED', $result['converted'], $result['kept']) . \adm_back_link($this->u_action));
+				}
+				$count = $help->restore_defaults($help_lang);
 				$this->log->add('admin', $user_id, $this->user->ip, 'LOG_MARKETPLACE_HELP_RESTORED', false, [$count]);
 				\trigger_error($this->language->lang('MARKETPLACE_HELP_RESTORED', $count) . \adm_back_link($this->u_action));
 			}
@@ -3868,11 +3886,17 @@ class acp_controller
 				\trigger_error($this->language->lang('FORM_INVALID') . \adm_back_link($this->u_action), E_USER_WARNING);
 			}
 
-			\confirm_box(false, $this->language->lang($action === 'delete' ? 'MARKETPLACE_HELP_DELETE_CONFIRM' : 'MARKETPLACE_HELP_RESTORE_CONFIRM'), \build_hidden_fields([
-				'i'       => $this->request->variable('i', ''),
-				'mode'    => 'help',
-				'action'  => $action,
-				'help_id' => $help_id,
+			$confirm_keys = [
+				'delete'    => 'MARKETPLACE_HELP_DELETE_CONFIRM',
+				'restore'   => 'MARKETPLACE_HELP_RESTORE_CONFIRM',
+				'translate' => 'MARKETPLACE_HELP_TRANSLATE_CONFIRM',
+			];
+			\confirm_box(false, $this->language->lang($confirm_keys[$action]), \build_hidden_fields([
+				'i'         => $this->request->variable('i', ''),
+				'mode'      => 'help',
+				'action'    => $action,
+				'help_id'   => $help_id,
+				'help_lang' => $help_lang,
 			]));
 			$action = '';
 		}
@@ -4015,6 +4039,14 @@ class acp_controller
 			'HELP_SECTION_OPTIONS' => $section_options,
 			'HELP_GROUPS'       => array_values($groups),
 			'HELP_TOTAL'        => $total,
+			'HELP_LANG_OPTIONS' => array_map(function ($locale) use ($help_lang) {
+				$names = ['en' => 'English', 'pt_br' => 'Português (Brasil)'];
+				return [
+					'VALUE'      => $locale,
+					'LABEL'      => isset($names[$locale]) ? $names[$locale] : $locale,
+					'S_SELECTED' => $locale === $help_lang,
+				];
+			}, $help_locales),
 			'HELP_ENABLED_COUNT' => $enabled,
 			'HELP_PLACEHOLDERS' => $placeholders,
 			'S_HELP_ENABLED'    => !empty($this->config['marketplace_help_enabled']),

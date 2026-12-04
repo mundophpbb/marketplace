@@ -86,14 +86,15 @@
 		<span class="mkt-pill mkt-pill-on">{{ lang('MARKETPLACE_HELP_COUNT', HELP_ENABLED_COUNT, HELP_TOTAL) }}</span>
 		<a href="{{ U_HELP_PUBLIC }}" class="button2" target="_blank" rel="noopener"><i class="icon fa-external-link fa-fw" aria-hidden="true"></i> {{ lang('MARKETPLACE_HELP_VIEW_PUBLIC') }}</a>
 		<a href="{{ U_HELP_ADD }}" class="button1"><i class="icon fa-plus fa-fw" aria-hidden="true"></i> {{ lang('MARKETPLACE_HELP_ADD') }}</a>
-		<form method="post" action="{{ U_ACTION }}" class="mkt-inline">
-			<input type="hidden" name="action" value="import_additions">
-			<button type="submit" name="submit_action" value="1" class="button1"><i class="icon fa-download fa-fw" aria-hidden="true"></i> {{ lang('MARKETPLACE_HELP_IMPORT') }}</button>
-			{{ S_FORM_TOKEN }}
-		</form>
-		<form method="post" action="{{ U_ACTION }}" class="mkt-inline">
-			<input type="hidden" name="action" value="restore">
-			<button type="submit" name="submit_action" value="1" class="button2"><i class="icon fa-undo fa-fw" aria-hidden="true"></i> {{ lang('MARKETPLACE_HELP_RESTORE') }}</button>
+		<form method="post" action="{{ U_ACTION }}" class="mkt-inline mkt-help-bundled">
+			<label for="help_lang">{{ lang('MARKETPLACE_HELP_LANGUAGE') ~ lang('COLON') }}</label>
+			<select name="help_lang" id="help_lang" title="{{ lang('MARKETPLACE_HELP_LANGUAGE_EXPLAIN')|e('html_attr') }}">
+				{% for option in HELP_LANG_OPTIONS %}<option value="{{ option.VALUE }}"{% if option.S_SELECTED %} selected{% endif %}>{{ option.LABEL }}</option>{% endfor %}
+			</select>
+			<input type="hidden" name="submit_action" value="1">
+			<button type="submit" name="action" value="import_additions" class="button1" title="{{ lang('MARKETPLACE_HELP_IMPORT_EXPLAIN')|e('html_attr') }}"><i class="icon fa-download fa-fw" aria-hidden="true"></i> {{ lang('MARKETPLACE_HELP_IMPORT') }}</button>
+			<button type="submit" name="action" value="translate" class="button2" title="{{ lang('MARKETPLACE_HELP_TRANSLATE_EXPLAIN')|e('html_attr') }}"><i class="icon fa-language fa-fw" aria-hidden="true"></i> {{ lang('MARKETPLACE_HELP_TRANSLATE') }}</button>
+			<button type="submit" name="action" value="restore" class="button2"><i class="icon fa-undo fa-fw" aria-hidden="true"></i> {{ lang('MARKETPLACE_HELP_RESTORE') }}</button>
 			{{ S_FORM_TOKEN }}
 		</form>
 	</div>
